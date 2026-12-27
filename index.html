@@ -6,14 +6,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Прах Королевств</title>
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
 
-    <!-- Главное меню -->
     <div id="main-menu" class="screen menu-screen">
         <div class="menu-content">
             <p class="subtitle">ХРОНИКИ ПОГАСШЕГО СОЛНЦА</p>
             <h1>ПРАХ<br>КОРОЛЕВСТВ</h1>
+
             <p class="menu-description">
                 Короны обратились в прах.
                 Старый мир медленно умирает.
@@ -22,11 +23,71 @@
 
             <button id="new-game">Начать странствие</button>
             <button id="continue-game" disabled>Продолжить</button>
+            <button id="auth-open">Аккаунт</button>
+
+            <span id="auth-user" class="hidden"></span>
+            <button id="auth-logout" class="hidden">Выйти из аккаунта</button>
+
             <button id="show-info">Об игре</button>
         </div>
     </div>
 
-    <!-- Игровой экран -->
+    <div id="auth-screen" class="overlay hidden">
+        <div class="window auth-window">
+            <div class="window-header">
+                <h2 id="auth-title">Создание аккаунта</h2>
+                <button id="auth-close" class="close-button">✕</button>
+            </div>
+
+            <form id="auth-form">
+                <div class="auth-field" id="auth-name-field">
+                    <label for="auth-name">Имя путника</label>
+                    <input
+                        id="auth-name"
+                        type="text"
+                        minlength="3"
+                        maxlength="24"
+                        autocomplete="nickname"
+                        placeholder="Как тебя будут звать?"
+                    >
+                </div>
+
+                <div class="auth-field">
+                    <label for="auth-email">Электронная почта</label>
+                    <input
+                        id="auth-email"
+                        type="email"
+                        required
+                        autocomplete="email"
+                        placeholder="example@mail.com"
+                    >
+                </div>
+
+                <div class="auth-field">
+                    <label for="auth-password">Пароль</label>
+                    <input
+                        id="auth-password"
+                        type="password"
+                        required
+                        minlength="8"
+                        autocomplete="new-password"
+                        placeholder="Минимум 8 символов"
+                    >
+                </div>
+
+                <button id="auth-submit" type="submit">
+                    Зарегистрироваться
+                </button>
+
+                <button id="auth-switch" type="button">
+                    Уже есть аккаунт? Войти
+                </button>
+
+                <p id="auth-message" aria-live="polite"></p>
+            </form>
+        </div>
+    </div>
+
     <div id="game-screen" class="screen hidden">
 
         <header>
@@ -39,10 +100,8 @@
 
         <main class="game-layout">
 
-            <!-- Левая панель -->
             <aside class="panel character-panel">
                 <h2>Путник</h2>
-
                 <div class="character-portrait">♟</div>
 
                 <div class="stat">
@@ -69,7 +128,6 @@
                 <button id="inventory-button">Инвентарь</button>
             </aside>
 
-            <!-- Центральная область -->
             <section class="panel world-panel">
                 <h2>Пограничные земли</h2>
 
@@ -100,7 +158,6 @@
                 </div>
             </section>
 
-            <!-- Правая панель -->
             <aside class="panel settlement-panel">
                 <h2>Поселение</h2>
 
@@ -130,7 +187,6 @@
 
         </main>
 
-        <!-- Окно снаряжения -->
         <section id="equipment-screen" class="overlay hidden">
             <div class="window">
                 <div class="window-header">
@@ -142,7 +198,6 @@
                     <div class="equipment-character">
                         <div class="character-silhouette">♟</div>
                         <p>ПУТНИК</p>
-
                         <div id="equipped-list"></div>
                     </div>
 
@@ -163,7 +218,6 @@
             </div>
         </section>
 
-        <!-- Окно инвентаря -->
         <section id="inventory-screen" class="overlay hidden">
             <div class="window">
                 <div class="window-header">
@@ -174,7 +228,6 @@
             </div>
         </section>
 
-        <!-- Журнал -->
         <section class="panel journal-panel">
             <h2>Хроника событий</h2>
             <div id="event-log">
@@ -185,5 +238,6 @@
     </div>
 
     <script type="module" src="js/main.js"></script>
+    <script type="module" src="js/auth.js"></script>
 </body>
 </html>
