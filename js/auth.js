@@ -26,6 +26,29 @@ function withTimeout(promise, milliseconds, message) {
 
 function getSupabase() {
     if (!supabasePromise) {
+        console.log("[AUTH] Начинаю загрузку cloud-save.js");
+
+        supabasePromise = import("./cloud-save.js")
+            .then(module => {
+                console.log("[AUTH] cloud-save.js загружен", module);
+
+                if (!module.supabase) {
+                    throw new Error("В cloud-save.js отсутствует экспорт supabase");
+                }
+
+                console.log("[AUTH] Supabase успешно получен");
+                return module.supabase;
+            })
+            .catch(error => {
+                console.error("[AUTH] Ошибка загрузки cloud-save.js:", error);
+                supabasePromise = null;
+                throw error;
+            });
+    }
+
+    return supabasePromise;
+} {
+    if (!supabasePromise) {
         supabasePromise = import("./cloud-save.js").then(module => module.supabase);
     }
     return supabasePromise;
