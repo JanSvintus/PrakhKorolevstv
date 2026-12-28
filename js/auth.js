@@ -16,6 +16,14 @@ const authLogout = document.getElementById("auth-logout");
 let isRegisterMode = true;
 let supabasePromise;
 
+function withTimeout(promise, milliseconds, message) {
+    let timeoutId;
+    const timeout = new Promise((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error(message)), milliseconds);
+    });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timeoutId));
+}
+
 function getSupabase() {
     if (!supabasePromise) {
         supabasePromise = import("./cloud-save.js").then(module => module.supabase);
@@ -64,7 +72,6 @@ authOpen.addEventListener("click", async () => {
         if (error) throw error;
         if (data.session?.user) {
             closeAuth();
-            announceAuthenticated(data.session);
         }
     } catch (error) {
         showMessage("Не удалось подключиться к службе аккаунтов: " + error.message, true);
@@ -122,31 +129,38 @@ authForm.addEventListener("submit", async event => {
     authSubmit.disabled = true;
     showMessage("Обращаемся к хроникам...");
     try {
-        const supabase = await getSupabase();
+        const supabase = await withTimeout(
+            getSupabase(),
+            15000,
+            "Служба аккаунтов не отвечает. Проверь интернет и попробуй ещё раз."
+        );
         if (isRegisterMode) {
             if (name.length < 3) throw new Error("Имя должно содержать минимум 3 символа.");
             if (password.length < 8) throw new Error("Пароль должен содержать минимум 8 символов.");
 
-            const { data, error } = await supabase.auth.signUp({
+            const { data, error } = await withTimeout(supabase.auth.signUp({
                 email,
                 password,
                 options: {
                     data: { display_name: name },
                     emailRedirectTo: window.location.origin + window.location.pathname
                 }
-            });
+            }), 20000, "Регистрация не получила ответ от сервера. Попробуй ещё раз.");
             if (error) throw error;
 
             if (data.session) {
                 closeAuth();
-                announceAuthenticated(data.session);
             } else {
                 setMode(false);
                 showMessage("Письмо с подтверждением отправлено на " + email);
                 resendButton.style.display = "block";
             }
         } else {
-            const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+            const { data, error } = await withTimeout(
+                supabase.auth.signInWithPassword({ email, password }),
+                20000,
+                "Вход не получил ответ от сервера за 20 секунд. Проверь соединение и попробуй ещё раз."
+            );
             if (error) {
                 if (error.message.toLowerCase().includes("email not confirmed")) {
                     resendButton.style.display = "block";
