@@ -273,6 +273,16 @@ async function enterGame() {
 
 window.addEventListener("game:authenticated", enterGame);
 
+// Если игра уже запущена, повторное нажатие сразу возвращает в неё,
+// не открывая окно авторизации повторно.
+document.getElementById("game-enter").addEventListener("click", event => {
+    if (!gameStarted) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    document.getElementById("main-menu").classList.add("hidden");
+    document.getElementById("game-screen").classList.remove("hidden");
+}, true);
+
 document.getElementById("show-info").addEventListener("click", () => {
     window.location.href = "wiki.html";
 });
