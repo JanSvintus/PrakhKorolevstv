@@ -1,4 +1,3 @@
-```javascript
 import { player, settlement } from "./character.js";
 import { items } from "./inventory.js";
 import { equipItem, unequipItem, renderEquipment } from "./equipment.js";
@@ -535,4 +534,3 @@ document.getElementById("next-day").addEventListener("click", () => {
 
 player.day = player.day || 1;
 updatePlayer();
-```
