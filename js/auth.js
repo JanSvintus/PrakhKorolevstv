@@ -50,7 +50,19 @@ function closeAuth() {
     authScreen.classList.add("hidden");
 }
 
-authOpen.addEventListener("click", openAuth);
+authOpen.addEventListener("click", async () => {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) {
+        showMessage(error.message, true);
+        openAuth();
+        return;
+    }
+    if (data.session?.user) {
+        announceAuthenticated(data.session);
+    } else {
+        openAuth();
+    }
+});
 authClose.addEventListener("click", closeAuth);
 
 authScreen.addEventListener("click", event => {
@@ -168,9 +180,9 @@ function updateAccount(session) {
     }
 }
 
-supabase.auth.onAuthStateChange((_event, session) => {
+supabase.auth.onAuthStateChange((event, session) => {
     updateAccount(session);
-    if (session?.user) announceAuthenticated(session);
+    if (event === "SIGNED_IN" && session?.user) announceAuthenticated(session);
 });
 
 async function checkSession() {
@@ -180,7 +192,6 @@ async function checkSession() {
         return;
     }
     updateAccount(data.session);
-    if (data.session?.user) announceAuthenticated(data.session);
 }
 
 setMode(true);
