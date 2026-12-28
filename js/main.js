@@ -243,7 +243,11 @@ function startGame() {
 }
 
 async function enterGame() {
-    if (gameStarted) return;
+    if (gameStarted) {
+        document.getElementById("main-menu").classList.add("hidden");
+        document.getElementById("game-screen").classList.remove("hidden");
+        return;
+    }
     const enterButton = document.getElementById("game-enter");
     enterButton.disabled = true;
     enterButton.textContent = "Загружаем хроники...";
