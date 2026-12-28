@@ -1,26 +1,33 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Прах Королевств</title>
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
+
     <div id="main-menu" class="screen menu-screen">
         <div class="menu-content">
             <p class="subtitle">ХРОНИКИ ПОГАСШЕГО СОЛНЦА</p>
             <h1>ПРАХ<br>КОРОЛЕВСТВ</h1>
+
             <p class="menu-description">
                 Короны обратились в прах.
                 Старый мир медленно умирает.
                 Но история ещё не окончена.
             </p>
-            <button id="game-enter">Войти в игру</button>
+
+            <button id="new-game">Начать странствие</button>
+            <button id="continue-game" disabled>Продолжить</button>
+            <button id="auth-open">Аккаунт</button>
+
             <span id="auth-user" class="hidden"></span>
             <button id="auth-logout" class="hidden">Выйти из аккаунта</button>
+
             <button id="show-info">Об игре</button>
         </div>
     </div>
@@ -29,32 +36,60 @@
         <div class="window auth-window">
             <div class="window-header">
                 <h2 id="auth-title">Создание аккаунта</h2>
-                <button id="auth-close" class="close-button" type="button">✕</button>
+                <button id="auth-close" class="close-button">✕</button>
             </div>
+
             <form id="auth-form">
                 <div class="auth-field" id="auth-name-field">
                     <label for="auth-name">Имя путника</label>
-                    <input id="auth-name" type="text" minlength="3" maxlength="24"
-                        autocomplete="nickname" placeholder="Как тебя будут звать?">
+                    <input
+                        id="auth-name"
+                        type="text"
+                        minlength="3"
+                        maxlength="24"
+                        autocomplete="nickname"
+                        placeholder="Как тебя будут звать?"
+                    >
                 </div>
+
                 <div class="auth-field">
                     <label for="auth-email">Электронная почта</label>
-                    <input id="auth-email" type="email" required autocomplete="email"
-                        placeholder="example@mail.com">
+                    <input
+                        id="auth-email"
+                        type="email"
+                        required
+                        autocomplete="email"
+                        placeholder="example@mail.com"
+                    >
                 </div>
+
                 <div class="auth-field">
                     <label for="auth-password">Пароль</label>
-                    <input id="auth-password" type="password" required minlength="8"
-                        autocomplete="new-password" placeholder="Минимум 8 символов">
+                    <input
+                        id="auth-password"
+                        type="password"
+                        required
+                        minlength="8"
+                        autocomplete="new-password"
+                        placeholder="Минимум 8 символов"
+                    >
                 </div>
-                <button id="auth-submit" type="submit">Зарегистрироваться</button>
-                <button id="auth-switch" type="button">Уже есть аккаунт? Войти</button>
+
+                <button id="auth-submit" type="submit">
+                    Зарегистрироваться
+                </button>
+
+                <button id="auth-switch" type="button">
+                    Уже есть аккаунт? Войти
+                </button>
+
                 <p id="auth-message" aria-live="polite"></p>
             </form>
         </div>
     </div>
 
     <div id="game-screen" class="screen hidden">
+
         <header>
             <div class="logo">ПРАХ КОРОЛЕВСТВ</div>
             <div class="header-info">
@@ -64,25 +99,56 @@
         </header>
 
         <main class="game-layout">
+
             <aside class="panel character-panel">
                 <h2>Путник</h2>
                 <div class="character-portrait">♟</div>
-                <div class="stat"><span>Здоровье</span><b id="health">24 / 24</b></div>
-                <div class="stat"><span>Золото</span><b id="gold">12</b></div>
-                <div class="stat"><span>Сила</span><b id="strength">5</b></div>
-                <div class="stat"><span>Ловкость</span><b id="agility">5</b></div>
+
+                <div class="stat">
+                    <span>Здоровье</span>
+                    <b id="health">24 / 24</b>
+                </div>
+
+                <div class="stat">
+                    <span>Золото</span>
+                    <b id="gold">12</b>
+                </div>
+
+                <div class="stat">
+                    <span>Сила</span>
+                    <b id="strength">5</b>
+                </div>
+
+                <div class="stat">
+                    <span>Ловкость</span>
+                    <b id="agility">5</b>
+                </div>
+
                 <button id="equipment-button">Снаряжение</button>
                 <button id="inventory-button">Инвентарь</button>
             </aside>
 
             <section class="panel world-panel">
                 <h2>Пограничные земли</h2>
+
                 <div class="world-map">
-                    <button class="location" data-place="ruins">Старые руины</button>
-                    <button class="location" data-place="village">Серая Пристань</button>
-                    <button class="location" data-place="forest">Мёртвый лес</button>
-                    <button class="location" data-place="road">Королевский тракт</button>
+                    <button class="location" data-place="ruins">
+                        Старые руины
+                    </button>
+
+                    <button class="location" data-place="village">
+                        Серая Пристань
+                    </button>
+
+                    <button class="location" data-place="forest">
+                        Мёртвый лес
+                    </button>
+
+                    <button class="location" data-place="road">
+                        Королевский тракт
+                    </button>
                 </div>
+
                 <div class="location-info">
                     <h3 id="location-name">Серая Пристань</h3>
                     <p id="location-description">
@@ -94,13 +160,31 @@
 
             <aside class="panel settlement-panel">
                 <h2>Поселение</h2>
-                <div class="stat"><span>Население</span><b id="population">18</b></div>
-                <div class="stat"><span>Запасы еды</span><b id="food">8</b></div>
-                <div class="stat"><span>Древесина</span><b id="wood">3</b></div>
-                <div class="stat"><span>Настроение</span><b id="morale">65%</b></div>
+
+                <div class="stat">
+                    <span>Население</span>
+                    <b id="population">18</b>
+                </div>
+
+                <div class="stat">
+                    <span>Запасы еды</span>
+                    <b id="food">8</b>
+                </div>
+
+                <div class="stat">
+                    <span>Древесина</span>
+                    <b id="wood">3</b>
+                </div>
+
+                <div class="stat">
+                    <span>Настроение</span>
+                    <b id="morale">65%</b>
+                </div>
+
                 <button id="help-settlement">Помочь поселению</button>
                 <button id="next-day">Завершить день</button>
             </aside>
+
         </main>
 
         <section id="equipment-screen" class="overlay hidden">
@@ -109,17 +193,21 @@
                     <h2>Снаряжение</h2>
                     <button class="close-button" data-close="equipment-screen">✕</button>
                 </div>
+
                 <div class="equipment-layout">
                     <div class="equipment-character">
                         <div class="character-silhouette">♟</div>
                         <p>ПУТНИК</p>
                         <div id="equipped-list"></div>
                     </div>
+
                     <div class="equipment-inventory">
                         <h3>НАДЕТО</h3>
                         <div id="equipped-items"></div>
+
                         <h3>СУМКА</h3>
                         <div id="equipment-bag"></div>
+
                         <div class="equipment-stats">
                             <p>Урон: <b id="damage">0</b></p>
                             <p>Защита: <b id="armor">1</b></p>
@@ -142,8 +230,11 @@
 
         <section class="panel journal-panel">
             <h2>Хроника событий</h2>
-            <div id="event-log"><p>Вы прибыли в Серую Пристань.</p></div>
+            <div id="event-log">
+                <p>Вы прибыли в Серую Пристань.</p>
+            </div>
         </section>
+
     </div>
 
     <script type="module" src="js/main.js"></script>
