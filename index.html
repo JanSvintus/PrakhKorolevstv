@@ -4,9 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Прах Королевств</title>
+    <meta name="theme-color" content="#11100e">
+    <title>ПРАХ КОРОЛЕВСТВ — Хроники погасшего солнца</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Crimson+Text:wght@400;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="css/style.css">
-    <link rel="stylesheet" href="css/auth.css">
 </head>
 <body>
 
@@ -14,95 +19,92 @@
         <div class="menu-content">
             <p class="subtitle">ХРОНИКИ ПОГАСШЕГО СОЛНЦА</p>
             <h1>ПРАХ<br>КОРОЛЕВСТВ</h1>
+            <div class="ornament">✦ ━━━━━━━━━ ✦</div>
 
             <p class="menu-description">
-                Короны обратились в прах.
-                Старый мир медленно умирает.
+                Короны обратились в прах.<br>
+                Старый мир медленно умирает.<br>
                 Но история ещё не окончена.
             </p>
 
-            <button id="new-game">Начать странствие</button>
-            <button id="continue-game" disabled>Продолжить</button>
-            <button id="auth-open">Аккаунт</button>
+            <button id="game-enter" class="primary-button">
+                Войти в игру
+            </button>
 
-            <span id="auth-user" class="hidden"></span>
-            <button id="auth-logout" class="hidden">Выйти из аккаунта</button>
+            <p class="menu-footnote">
+                Твои хроники будут сохранены в облаке.
+            </p>
+        </div>
 
-            <button id="show-info">Об игре</button>
+        <div class="menu-version">
+            ХРОНИКИ ПОГАСШЕГО СОЛНЦА · 0.1
         </div>
     </div>
 
-    <div id="auth-screen" class="overlay hidden">
+    <section id="auth-screen" class="overlay hidden">
         <div class="window auth-window">
             <div class="window-header">
-                <h2 id="auth-title">Создание аккаунта</h2>
-                <button id="auth-close" class="close-button">✕</button>
+                <div>
+                    <p class="eyebrow">ВОРОТА В ХРОНИКИ</p>
+                    <h2 id="auth-title">Возвращение путника</h2>
+                </div>
+
+                <button id="auth-close" class="close-button" type="button">✕</button>
             </div>
 
             <form id="auth-form">
                 <div class="auth-field" id="auth-name-field">
                     <label for="auth-name">Имя путника</label>
-                    <input
-                        id="auth-name"
-                        type="text"
-                        minlength="3"
-                        maxlength="24"
-                        autocomplete="nickname"
-                        placeholder="Как тебя будут звать?"
-                    >
+                    <input id="auth-name" type="text" minlength="3" maxlength="24" placeholder="Как тебя будут звать?">
                 </div>
 
                 <div class="auth-field">
                     <label for="auth-email">Электронная почта</label>
-                    <input
-                        id="auth-email"
-                        type="email"
-                        required
-                        autocomplete="email"
-                        placeholder="example@mail.com"
-                    >
+                    <input id="auth-email" type="email" required autocomplete="email" placeholder="example@mail.com">
                 </div>
 
                 <div class="auth-field">
                     <label for="auth-password">Пароль</label>
-                    <input
-                        id="auth-password"
-                        type="password"
-                        required
-                        minlength="8"
-                        autocomplete="new-password"
-                        placeholder="Минимум 8 символов"
-                    >
+                    <input id="auth-password" type="password" required minlength="8" placeholder="Минимум 8 символов">
                 </div>
 
-                <button id="auth-submit" type="submit">
-                    Зарегистрироваться
+                <button id="auth-submit" class="primary-button" type="submit">
+                    Войти
                 </button>
 
-                <button id="auth-switch" type="button">
-                    Уже есть аккаунт? Войти
+                <button id="auth-switch" class="text-button" type="button">
+                    Нет аккаунта? Зарегистрироваться
                 </button>
 
-                <p id="auth-message" aria-live="polite"></p>
+                <button id="auth-resend" class="text-button hidden" type="button">
+                    Отправить письмо подтверждения повторно
+                </button>
+
+                <p id="auth-message" class="auth-message"></p>
             </form>
         </div>
-    </div>
+    </section>
 
-    <div id="game-screen" class="screen hidden">
+    <div id="game-screen" class="hidden">
 
-        <header>
+        <header class="game-header">
             <div class="logo">ПРАХ КОРОЛЕВСТВ</div>
+
             <div class="header-info">
-                <span id="day">День 1</span>
-                <button id="menu-button">Меню</button>
+                <span id="day" class="day-label">День 1</span>
+                <button id="menu-button" class="small-button">Меню</button>
             </div>
         </header>
 
         <main class="game-layout">
 
             <aside class="panel character-panel">
-                <h2>Путник</h2>
-                <div class="character-portrait">♟</div>
+                <p class="eyebrow">ПУТНИК</p>
+                <h2 id="player-name">Безымянный</h2>
+
+                <div class="character-portrait">
+                    <span>♟</span>
+                </div>
 
                 <div class="stat">
                     <span>Здоровье</span>
@@ -124,42 +126,50 @@
                     <b id="agility">5</b>
                 </div>
 
-                <button id="equipment-button">Снаряжение</button>
-                <button id="inventory-button">Инвентарь</button>
+                <button id="equipment-button" class="wide-button">
+                    Снаряжение
+                </button>
+
+                <button id="inventory-button" class="wide-button">
+                    Инвентарь
+                </button>
             </aside>
 
             <section class="panel world-panel">
-                <h2>Пограничные земли</h2>
+                <p class="eyebrow">ПОГРАНИЧНЫЕ ЗЕМЛИ</p>
+                <h2>Земли на краю королевства</h2>
 
                 <div class="world-map">
-                    <button class="location" data-place="ruins">
-                        Старые руины
-                    </button>
+                    <div class="map-path path-one"></div>
+                    <div class="map-path path-two"></div>
 
-                    <button class="location" data-place="village">
-                        Серая Пристань
-                    </button>
+                    <button class="location" data-place="ruins">Старые руины</button>
+                    <button class="location current" data-place="village">Серая Пристань</button>
+                    <button class="location" data-place="forest">Мёртвый лес</button>
+                    <button class="location" data-place="road">Королевский тракт</button>
 
-                    <button class="location" data-place="forest">
-                        Мёртвый лес
-                    </button>
-
-                    <button class="location" data-place="road">
-                        Королевский тракт
-                    </button>
+                    <div id="travel-status" class="travel-status hidden"></div>
                 </div>
 
                 <div class="location-info">
-                    <h3 id="location-name">Серая Пристань</h3>
+                    <div>
+                        <p class="eyebrow">ТЕКУЩЕЕ МЕСТО</p>
+                        <h3 id="location-name">Серая Пристань</h3>
+                    </div>
+
                     <p id="location-description">
                         Небольшое поселение у старого тракта.
                     </p>
-                    <button id="location-action">Исследовать</button>
+
+                    <button id="location-action" class="primary-button">
+                        Исследовать
+                    </button>
                 </div>
             </section>
 
             <aside class="panel settlement-panel">
-                <h2>Поселение</h2>
+                <p class="eyebrow">ПОСЕЛЕНИЕ</p>
+                <h2>Серая Пристань</h2>
 
                 <div class="stat">
                     <span>Население</span>
@@ -181,63 +191,110 @@
                     <b id="morale">65%</b>
                 </div>
 
-                <button id="help-settlement">Помочь поселению</button>
-                <button id="next-day">Завершить день</button>
+                <button id="help-settlement" class="wide-button">
+                    Помочь поселению
+                </button>
+
+                <button id="next-day" class="wide-button danger-button">
+                    Завершить день
+                </button>
+
+                <div class="account-actions">
+                    <span id="auth-user"></span>
+                    <button id="auth-logout" class="text-button" type="button">
+                        Выйти из аккаунта
+                    </button>
+                </div>
             </aside>
 
         </main>
 
-        <section id="equipment-screen" class="overlay hidden">
-            <div class="window">
-                <div class="window-header">
-                    <h2>Снаряжение</h2>
-                    <button class="close-button" data-close="equipment-screen">✕</button>
-                </div>
-
-                <div class="equipment-layout">
-                    <div class="equipment-character">
-                        <div class="character-silhouette">♟</div>
-                        <p>ПУТНИК</p>
-                        <div id="equipped-list"></div>
-                    </div>
-
-                    <div class="equipment-inventory">
-                        <h3>НАДЕТО</h3>
-                        <div id="equipped-items"></div>
-
-                        <h3>СУМКА</h3>
-                        <div id="equipment-bag"></div>
-
-                        <div class="equipment-stats">
-                            <p>Урон: <b id="damage">0</b></p>
-                            <p>Защита: <b id="armor">1</b></p>
-                            <p>Вес: <b id="weight">2</b></p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="inventory-screen" class="overlay hidden">
-            <div class="window">
-                <div class="window-header">
-                    <h2>Инвентарь</h2>
-                    <button class="close-button" data-close="inventory-screen">✕</button>
-                </div>
-                <div id="inventory-content"></div>
-            </div>
-        </section>
-
         <section class="panel journal-panel">
+            <p class="eyebrow">ЛЕТОПИСЬ</p>
             <h2>Хроника событий</h2>
-            <div id="event-log">
-                <p>Вы прибыли в Серую Пристань.</p>
-            </div>
+            <div id="event-log"></div>
         </section>
 
     </div>
 
+    <section id="equipment-screen" class="overlay hidden">
+        <div class="window">
+            <div class="window-header">
+                <div>
+                    <p class="eyebrow">ВЕЩИ ПУТНИКА</p>
+                    <h2>Снаряжение</h2>
+                </div>
+
+                <button class="close-button" data-close="equipment-screen" type="button">✕</button>
+            </div>
+
+            <div class="equipment-layout">
+                <div class="equipment-character">
+                    <div class="character-silhouette">♟</div>
+                    <p>ПУТНИК</p>
+                    <h3>ЯЧЕЙКИ СНАРЯЖЕНИЯ</h3>
+                    <div id="equipped-list"></div>
+                </div>
+
+                <div class="equipment-inventory">
+                    <h3>НАДЕТО</h3>
+                    <div id="equipped-items"></div>
+
+                    <h3>СУМКА</h3>
+                    <div id="equipment-bag"></div>
+
+                    <div class="equipment-stats">
+                        <span>Урон <b id="damage">0</b></span>
+                        <span>Защита <b id="armor">1</b></span>
+                        <span>Вес <b id="weight">2</b></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="inventory-screen" class="overlay hidden">
+        <div class="window">
+            <div class="window-header">
+                <div>
+                    <p class="eyebrow">ПРИПАСЫ И ДОБЫЧА</p>
+                    <h2>Инвентарь</h2>
+                </div>
+
+                <button class="close-button" data-close="inventory-screen" type="button">✕</button>
+            </div>
+
+            <div id="inventory-content"></div>
+        </div>
+    </section>
+
+    <section id="menu-screen" class="overlay hidden">
+        <div class="window compact-window">
+            <div class="window-header">
+                <div>
+                    <p class="eyebrow">ПЕРЕДЫШКА</p>
+                    <h2>Меню</h2>
+                </div>
+
+                <button class="close-button" data-close="menu-screen" type="button">✕</button>
+            </div>
+
+            <p class="muted">
+                Хроники сохраняются автоматически, когда ты совершаешь действия.
+            </p>
+
+            <button id="save-now" class="primary-button">
+                Сохранить сейчас
+            </button>
+
+            <button id="return-title" class="wide-button">
+                Вернуться к титульному экрану
+            </button>
+        </div>
+    </section>
+
     <script type="module" src="js/main.js"></script>
     <script type="module" src="js/auth.js"></script>
+
 </body>
 </html>

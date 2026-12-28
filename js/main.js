@@ -1,74 +1,94 @@
 
 import { player, settlement } from "./character.js";
-
-import { items } from "./inventory.js";
-
+import { items, addItem } from "./inventory.js";
 import {
     equipItem,
     unequipItem,
     renderEquipment
 } from "./equipment.js";
-
-import {
-    locations,
-    visitLocation
-} from "./map.js";
-
+import { locations, visitLocation } from "./map.js";
 import {
     updateSettlement,
     helpSettlement,
     advanceDay
 } from "./settlement.js";
 
+const $ = id => document.getElementById(id);
+
 let currentLocation = "village";
 let isTravelling = false;
+let gameStarted = false;
+let isEnteringGame = false;
+
+let saveTimer = null;
+let saveQueue = Promise.resolve();
+let travelTimer = null;
 
 const TRAVEL_DURATION = 3000;
 
-let mapRoot = null;
-let playerMarker = null;
-let travelTimer = null;
+let journal = [
+    "Вы прибыли в Серую Пристань."
+];
 
 function logEvent(message) {
-    const log = document.getElementById("event-log");
-    const entry = document.createElement("p");
+    const entry = `День ${player.day || 1}: ${message}`;
 
-    entry.textContent = "День " + (player.day || 1) + ": " + message;
+    journal.unshift(entry);
+    journal = journal.slice(0, 50);
 
-    log.prepend(entry);
+    renderJournal();
+}
+
+function renderJournal() {
+    $("event-log").innerHTML = "";
+
+    for (const line of journal) {
+        const p = document.createElement("p");
+        p.textContent = line;
+        $("event-log").appendChild(p);
+    }
 }
 
 function updatePlayer() {
-    document.getElementById("health").textContent =
-        player.health + " / " + player.maxHealth;
-
-    document.getElementById("gold").textContent = player.gold;
-    document.getElementById("strength").textContent = player.strength;
-    document.getElementById("agility").textContent = player.agility;
-
-    document.getElementById("day").textContent =
-        "День " + (player.day || 1);
+    $("player-name").textContent = player.name || "Путник";
+    $("health").textContent = `${player.health} / ${player.maxHealth}`;
+    $("gold").textContent = player.gold;
+    $("strength").textContent = player.strength;
+    $("agility").textContent = player.agility;
+    $("day").textContent = `День ${player.day || 1}`;
 
     updateSettlement(settlement);
 }
 
+function updateLocation() {
+    const location = visitLocation(currentLocation);
+
+    if (!location) return;
+
+    $("location-name").textContent = location.name;
+    $("location-description").textContent = location.description;
+
+    document.querySelectorAll(".location").forEach(button => {
+        button.classList.toggle(
+            "current",
+            button.dataset.place === currentLocation
+        );
+    });
+}
+
 function openWindow(id) {
-    document.getElementById(id).classList.remove("hidden");
+    $(id).classList.remove("hidden");
 }
 
 function closeWindow(id) {
-    document.getElementById(id).classList.add("hidden");
-}
-
-function refreshEquipment() {
-    renderEquipment(player);
+    $(id).classList.add("hidden");
 }
 
 function renderInventory() {
-    const content = document.getElementById("inventory-content");
+    const content = $("inventory-content");
 
-    if (player.inventory.length === 0) {
-        content.innerHTML = "<p>Сумка пуста.</p>";
+    if (!player.inventory.length) {
+        content.innerHTML = "<p class='muted'>Сумка пуста.</p>";
         return;
     }
 
@@ -89,313 +109,347 @@ function renderInventory() {
     }).join("");
 }
 
-// Поиск контейнера карты.
-function findMapRoot() {
-    const buttons = [...document.querySelectorAll(".location")];
-
-    if (buttons.length === 0) return null;
-
-    let element = buttons[0].parentElement;
-
-    while (element) {
-        if (buttons.every(button => element.contains(button))) {
-            return element;
-        }
-
-        element = element.parentElement;
-    }
-
-    return null;
+function refreshWindows() {
+    renderEquipment(player);
+    renderInventory();
 }
 
-// Координаты центра локации.
-function getLocationPosition(button) {
-    if (!button || !mapRoot) return null;
-
-    const buttonRect = button.getBoundingClientRect();
-    const rootRect = mapRoot.getBoundingClientRect();
-
+function getSaveData() {
     return {
-        x: buttonRect.left - rootRect.left +
-            buttonRect.width / 2 + mapRoot.scrollLeft,
-
-        y: buttonRect.top - rootRect.top +
-            buttonRect.height / 2 + mapRoot.scrollTop
+        version: 1,
+        player: JSON.parse(JSON.stringify(player)),
+        settlement: JSON.parse(JSON.stringify(settlement)),
+        currentLocation,
+        journal
     };
 }
 
-// Создание фишки игрока и таймера.
-function createPlayerMarker() {
-    mapRoot = findMapRoot();
+async function performSave() {
+    if (!gameStarted) return;
 
-    if (!mapRoot) {
-        console.error("Не удалось найти контейнер карты.");
-        return;
-    }
-
-    mapRoot.style.position = "relative";
-
-    playerMarker = document.createElement("div");
-    playerMarker.id = "player-marker";
-
-    playerMarker.style.cssText = `
-        position: absolute;
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: #e6bd62;
-        border: 3px solid #fff0b0;
-        box-shadow: 0 0 12px #e6bd62;
-        transform: translate(-50%, -50%);
-        z-index: 100;
-        pointer-events: none;
-    `;
-
-    travelTimer = document.createElement("div");
-    travelTimer.id = "travel-timer";
-
-    travelTimer.style.cssText = `
-        position: absolute;
-        transform: translate(-50%, -180%);
-        color: #ffe6a0;
-        background: rgba(20, 15, 10, 0.95);
-        border: 1px solid #b89551;
-        border-radius: 5px;
-        padding: 4px 8px;
-        font-size: 13px;
-        font-weight: bold;
-        white-space: nowrap;
-        z-index: 101;
-        pointer-events: none;
-        display: none;
-    `;
-
-    mapRoot.appendChild(playerMarker);
-    mapRoot.appendChild(travelTimer);
-
-    const startButton = document.querySelector(
-        `.location[data-place="${currentLocation}"]`
-    );
-
-    moveMarkerTo(getLocationPosition(startButton));
-}
-
-function moveMarkerTo(position) {
-    if (!position || !playerMarker || !travelTimer) return;
-
-    playerMarker.style.left = position.x + "px";
-    playerMarker.style.top = position.y + "px";
-
-    travelTimer.style.left = position.x + "px";
-    travelTimer.style.top = position.y + "px";
-}
-
-// Путешествие между локациями.
-function travelTo(button) {
-    if (isTravelling) return;
-
-    const targetLocation = button.dataset.place;
-
-    if (targetLocation === currentLocation) return;
-
-    const startButton = document.querySelector(
-        `.location[data-place="${currentLocation}"]`
-    );
-
-    if (!startButton || !playerMarker) return;
-
-    const start = getLocationPosition(startButton);
-    const target = getLocationPosition(button);
-
-    if (!start || !target) return;
-
-    isTravelling = true;
-
-    document.querySelectorAll(".location").forEach(locationButton => {
-        locationButton.style.cursor = "wait";
+    saveQueue = saveQueue.then(async () => {
+        const { saveGame } = await import("./cloud-save.js");
+        await saveGame(getSaveData());
+    }).catch(error => {
+        console.error("[SAVE] Не удалось сохранить игру:", error);
+        logSaveStatus("Не удалось сохранить. Проверь соединение.");
     });
 
-    travelTimer.style.display = "block";
+    return saveQueue;
+}
 
-    logEvent("Вы отправились в путь: " + locations[targetLocation].name + ".");
+function logSaveStatus(message) {
+    const status = $("travel-status");
 
-    const startTime = performance.now();
+    status.textContent = message;
+    status.classList.remove("hidden");
 
-    function animate(now) {
-        const elapsed = now - startTime;
-        const progress = Math.min(elapsed / TRAVEL_DURATION, 1);
+    window.clearTimeout(logSaveStatus.timer);
 
-        const smoothProgress =
-            progress * progress * (3 - 2 * progress);
+    logSaveStatus.timer = window.setTimeout(() => {
+        status.classList.add("hidden");
+    }, 3500);
+}
 
-        const x = start.x + (target.x - start.x) * smoothProgress;
-        const y = start.y + (target.y - start.y) * smoothProgress;
+function saveCurrentGame() {
+    window.clearTimeout(saveTimer);
 
-        moveMarkerTo({ x, y });
+    saveTimer = window.setTimeout(() => {
+        performSave();
+    }, 500);
+}
 
-        const secondsLeft = Math.max(
-            0,
-            (TRAVEL_DURATION - elapsed) / 1000
-        );
+async function loadSave() {
+    const { loadGameSave } = await import("./cloud-save.js");
+    const data = await loadGameSave();
 
-        travelTimer.textContent =
-            "Путешествие: " + secondsLeft.toFixed(1) + " сек.";
+    if (!data || data.version !== 1) {
+        return false;
+    }
 
-        if (progress < 1) {
-            requestAnimationFrame(animate);
-        } else {
-            finishTravel(targetLocation);
+    if (data.player && typeof data.player === "object") {
+        Object.assign(player, data.player);
+
+        player.equipment =
+            data.player.equipment || player.equipment;
+
+        player.inventory = Array.isArray(data.player.inventory)
+            ? data.player.inventory.filter(id => items[id])
+            : [];
+
+        for (const slot of Object.keys(player.equipment)) {
+            if (
+                player.equipment[slot] &&
+                !items[player.equipment[slot]]
+            ) {
+                player.equipment[slot] = null;
+            }
         }
     }
 
-    requestAnimationFrame(animate);
-}
-
-// Прибытие.
-function finishTravel(locationId) {
-    const place = visitLocation(locationId);
-
-    if (!place) {
-        isTravelling = false;
-        travelTimer.style.display = "none";
-        return;
+    if (data.settlement && typeof data.settlement === "object") {
+        Object.assign(settlement, data.settlement);
     }
 
-    currentLocation = locationId;
+    currentLocation = locations[data.currentLocation]
+        ? data.currentLocation
+        : "village";
 
-    document.getElementById("location-name").textContent =
-        place.name;
+    journal = Array.isArray(data.journal)
+        ? data.journal.slice(0, 50)
+        : ["Вы вернулись в Серую Пристань."];
 
-    document.getElementById("location-description").textContent =
-        place.description;
-
-    travelTimer.style.display = "none";
-
-    document.querySelectorAll(".location").forEach(button => {
-        button.style.cursor = "";
-    });
-
-    isTravelling = false;
-
-    logEvent("Вы прибыли в место: " + place.name + ".");
+    return true;
 }
 
-// Начало игры.
 function startGame() {
-    document.getElementById("main-menu").classList.add("hidden");
-    document.getElementById("game-screen").classList.remove("hidden");
+    gameStarted = true;
+
+    $("main-menu").classList.add("hidden");
+    $("game-screen").classList.remove("hidden");
 
     updatePlayer();
-    refreshEquipment();
+    updateLocation();
+    refreshWindows();
+    renderJournal();
 
-    if (!playerMarker) {
-        createPlayerMarker();
+    if (!window.autoSaveInterval) {
+        window.autoSaveInterval = window.setInterval(() => {
+            performSave();
+        }, 30000);
     }
 
-    logEvent("Вы начали странствие у Серой Пристани.");
+    saveCurrentGame();
 }
 
-document.getElementById("new-game").addEventListener("click", startGame);
+async function enterGame() {
+    if (isEnteringGame) return;
 
-// Об игре — переход в энциклопедию.
-document.getElementById("show-info").addEventListener("click", () => {
-    window.location.href = "wiki.html";
+    isEnteringGame = true;
+
+    try {
+        logSaveStatus("Загружаем хроники...");
+
+        const loaded = await loadSave();
+
+        if (loaded) {
+            logEvent("Хроники восстановлены. Путешествие продолжается.");
+        } else {
+            player.day = player.day || 1;
+            logEvent("Новое путешествие начинается у Серой Пристани.");
+        }
+
+        startGame();
+    } catch (error) {
+        console.error("[SAVE] Ошибка загрузки:", error);
+
+        alert(
+            "Не удалось загрузить облачное сохранение: " +
+            (error.message || error)
+        );
+    } finally {
+        isEnteringGame = false;
+    }
+}
+
+window.addEventListener("game:authenticated", enterGame);
+
+window.addEventListener("game:logout", () => {
+    gameStarted = false;
+
+    window.clearInterval(window.autoSaveInterval);
+    window.autoSaveInterval = null;
+
+    window.clearTimeout(saveTimer);
+    window.clearTimeout(travelTimer);
+
+    isTravelling = false;
 });
 
-// Возвращение в главное меню.
-document.getElementById("menu-button").addEventListener("click", () => {
-    if (isTravelling) return;
+/* Открытие окон */
 
-    document.getElementById("game-screen").classList.add("hidden");
-    document.getElementById("main-menu").classList.remove("hidden");
-});
-
-// Снаряжение.
-document.getElementById("equipment-button").addEventListener("click", () => {
-    if (isTravelling) return;
-
-    refreshEquipment();
+$("equipment-button").addEventListener("click", () => {
+    refreshWindows();
     openWindow("equipment-screen");
 });
 
-// Инвентарь.
-document.getElementById("inventory-button").addEventListener("click", () => {
-    if (isTravelling) return;
-
+$("inventory-button").addEventListener("click", () => {
     renderInventory();
     openWindow("inventory-screen");
 });
 
-// Закрытие окон.
+$("menu-button").addEventListener("click", () => {
+    openWindow("menu-screen");
+});
+
 document.querySelectorAll("[data-close]").forEach(button => {
     button.addEventListener("click", () => {
         closeWindow(button.dataset.close);
     });
 });
 
-// Надевание и снятие предметов.
-document.getElementById("equipment-screen").addEventListener("click", event => {
-    const equipButton = event.target.closest("[data-equip]");
-    const unequipButton = event.target.closest("[data-unequip]");
-
-    if (equipButton) {
-        const success = equipItem(player, equipButton.dataset.equip);
-
-        if (success) {
-            logEvent("Экипирован новый предмет.");
+document.querySelectorAll(".overlay").forEach(overlay => {
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) {
+            overlay.classList.add("hidden");
         }
-
-        refreshEquipment();
-    }
-
-    if (unequipButton) {
-        const success = unequipItem(player, unequipButton.dataset.unequip);
-
-        if (success) {
-            logEvent("Предмет снят и помещён в сумку.");
-        }
-
-        refreshEquipment();
-    }
-});
-
-// Выбор локации.
-document.querySelectorAll(".location").forEach(button => {
-    button.addEventListener("click", () => {
-        travelTo(button);
     });
 });
 
-// Исследование локации.
-document.getElementById("location-action").addEventListener("click", () => {
-    if (isTravelling) return;
+/* Экипировка */
 
-    logEvent(
-        "Вы осматриваете окрестности: " +
-        locations[currentLocation].name + "."
-    );
+$("equipped-items").addEventListener("click", event => {
+    const button = event.target.closest("[data-unequip]");
+
+    if (!button) return;
+
+    if (unequipItem(player, button.dataset.unequip)) {
+        refreshWindows();
+        saveCurrentGame();
+    }
 });
 
-// Помощь поселению.
-document.getElementById("help-settlement").addEventListener("click", () => {
+$("equipment-bag").addEventListener("click", event => {
+    const button = event.target.closest("[data-equip]");
+
+    if (!button) return;
+
+    if (equipItem(player, button.dataset.equip)) {
+        refreshWindows();
+        saveCurrentGame();
+    }
+});
+
+/* Перемещение */
+
+document.querySelectorAll(".location").forEach(button => {
+    button.addEventListener("click", () => {
+        if (isTravelling) return;
+
+        const destination = button.dataset.place;
+
+        if (destination === currentLocation) return;
+
+        isTravelling = true;
+
+        $("travel-status").classList.remove("hidden");
+
+        let remaining = Math.ceil(TRAVEL_DURATION / 1000);
+
+        $("travel-status").textContent = `Путь: ${remaining} сек.`;
+
+        const interval = window.setInterval(() => {
+            remaining -= 1;
+
+            $("travel-status").textContent =
+                remaining > 0
+                    ? `Путь: ${remaining} сек.`
+                    : "Прибываем...";
+        }, 1000);
+
+        travelTimer = window.setTimeout(() => {
+            window.clearInterval(interval);
+
+            currentLocation = destination;
+            isTravelling = false;
+
+            $("travel-status").classList.add("hidden");
+
+            updateLocation();
+
+            logEvent(
+                `Вы прибыли: ${locations[currentLocation].name}.`
+            );
+
+            saveCurrentGame();
+        }, TRAVEL_DURATION);
+    });
+});
+
+/* Исследование */
+
+$("location-action").addEventListener("click", () => {
     if (isTravelling) return;
 
-    const message = helpSettlement(settlement);
+    const messages = {
+        village:
+            "Вы осматриваете Серую Пристань. За покосившимся частоколом кипит бедная, тревожная жизнь.",
+
+        ruins:
+            "Вы обыскиваете развалины. Камни холодны, а следы на пыли кажутся свежими.",
+
+        forest:
+            "Вы углубляетесь между чёрных деревьев. Где-то впереди хрустит ветка, но никого не видно.",
+
+        road:
+            "Вы осматриваете королевский тракт. На обочине валяются обломки телеги."
+    };
+
+    logEvent(messages[currentLocation] || "Вы осматриваете окрестности.");
+
+    if (
+        currentLocation === "ruins" &&
+        Math.random() < 0.25
+    ) {
+        addItem(player, "rustySword");
+
+        logEvent("Среди камней найден ржавый меч.");
+
+        refreshWindows();
+    }
+
+    saveCurrentGame();
+});
+
+/* Поселение */
+
+$("help-settlement").addEventListener("click", () => {
+    if (isTravelling) return;
+
+    logEvent(helpSettlement(settlement));
 
     updateSettlement(settlement);
-    logEvent(message);
+
+    saveCurrentGame();
 });
 
-// Завершение дня.
-document.getElementById("next-day").addEventListener("click", () => {
+/* Смена дня */
+
+$("next-day").addEventListener("click", () => {
     if (isTravelling) return;
 
     const day = advanceDay(player, settlement);
 
     updatePlayer();
-    logEvent("Наступил новый день. День " + day + ".");
+
+    logEvent(`Наступил новый день. День ${day}.`);
+
+    saveCurrentGame();
 });
 
-// Начальное состояние.
-player.day = 1;
+/* Сохранение */
+
+$("save-now").addEventListener("click", async () => {
+    await performSave();
+
+    logSaveStatus("Хроники сохранены.");
+
+    closeWindow("menu-screen");
+});
+
+$("return-title").addEventListener("click", async () => {
+    await performSave();
+
+    $("game-screen").classList.add("hidden");
+    $("main-menu").classList.remove("hidden");
+
+    closeWindow("menu-screen");
+});
+
+/* Начальное состояние */
+
+player.day = player.day || 1;
+
 updatePlayer();
+updateLocation();
+renderJournal();

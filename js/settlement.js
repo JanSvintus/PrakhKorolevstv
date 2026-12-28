@@ -1,16 +1,9 @@
 
 export function updateSettlement(settlement) {
-    document.getElementById("population").textContent =
-        settlement.population;
-
-    document.getElementById("food").textContent =
-        settlement.food;
-
-    document.getElementById("wood").textContent =
-        settlement.wood;
-
-    document.getElementById("morale").textContent =
-        settlement.morale + "%";
+    document.getElementById("population").textContent = settlement.population;
+    document.getElementById("food").textContent = settlement.food;
+    document.getElementById("wood").textContent = settlement.wood;
+    document.getElementById("morale").textContent = settlement.morale + "%";
 }
 
 export function helpSettlement(settlement) {
@@ -27,6 +20,7 @@ export function advanceDay(player, settlement) {
         settlement.food -= 1;
     } else {
         player.health = Math.max(1, player.health - 3);
+        settlement.morale = Math.max(0, settlement.morale - 5);
     }
 
     return player.day;

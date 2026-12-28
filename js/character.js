@@ -1,13 +1,12 @@
 
 export const player = {
     name: "Путник",
-
     health: 24,
     maxHealth: 24,
-
     gold: 12,
     strength: 5,
     agility: 5,
+    day: 1,
 
     equipment: {
         head: null,

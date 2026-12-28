@@ -39,13 +39,13 @@ export function getEquipmentStats(player) {
     };
 
     for (const itemId of Object.values(player.equipment)) {
-        if (!itemId) continue;
+        const item = itemId ? items[itemId] : null;
 
-        const item = items[itemId];
+        if (!item) continue;
 
-        stats.damage += item.damage;
-        stats.armor += item.armor;
-        stats.weight += item.weight;
+        stats.damage += item.damage || 0;
+        stats.armor += item.armor || 0;
+        stats.weight += item.weight || 0;
     }
 
     return stats;
@@ -93,7 +93,6 @@ export function renderEquipment(player) {
         }
     }
 
-    // Надетые предметы отображаются независимо от сумки.
     equipped.innerHTML = equippedHTML || "<p>Ничего не надето.</p>";
     slots.innerHTML = slotsHTML;
 

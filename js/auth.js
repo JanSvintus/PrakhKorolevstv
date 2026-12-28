@@ -1,41 +1,26 @@
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { supabase } from "./cloud-save.js";
 
-const SUPABASE_URL = "https://ytxgljyvynkvlfsnmfka.supabase.co";
-const SUPABASE_KEY = "sb_publishable_viIM7S1C2QuSTitLSltavg_ps1HFdLP";
+const $ = id => document.getElementById(id);
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+const authScreen = $("auth-screen");
+const authForm = $("auth-form");
+const authTitle = $("auth-title");
+const authMessage = $("auth-message");
+const authName = $("auth-name");
+const authEmail = $("auth-email");
+const authPassword = $("auth-password");
+const authNameField = $("auth-name-field");
+const authSubmit = $("auth-submit");
+const authSwitch = $("auth-switch");
+const authResend = $("auth-resend");
 
-const authScreen = document.getElementById("auth-screen");
-const authForm = document.getElementById("auth-form");
-const authTitle = document.getElementById("auth-title");
-const authMessage = document.getElementById("auth-message");
-const authName = document.getElementById("auth-name");
-const authEmail = document.getElementById("auth-email");
-const authPassword = document.getElementById("auth-password");
-const authNameField = document.getElementById("auth-name-field");
-const authSubmit = document.getElementById("auth-submit");
-const authSwitch = document.getElementById("auth-switch");
-const authOpen = document.getElementById("auth-open");
-const authClose = document.getElementById("auth-close");
-const authUser = document.getElementById("auth-user");
-const authLogout = document.getElementById("auth-logout");
-
-let isRegisterMode = true;
-
-// Создаём кнопку повторной отправки письма
-const resendButton = document.createElement("button");
-resendButton.type = "button";
-resendButton.textContent = "Отправить письмо подтверждения повторно";
-resendButton.style.display = "none";
-resendButton.style.marginTop = "12px";
-resendButton.style.width = "100%";
-
-authForm.appendChild(resendButton);
+let isRegisterMode = false;
+let isSubmitting = false;
 
 function showMessage(message, isError = false) {
     authMessage.textContent = message;
-    authMessage.style.color = isError ? "#e18b7d" : "#c5a66b";
+    authMessage.style.color = isError ? "#d58b7d" : "#c5a66b";
 }
 
 function setMode(registerMode) {
@@ -51,36 +36,65 @@ function setMode(registerMode) {
 
     authNameField.classList.toggle("hidden", !registerMode);
 
+    authPassword.autocomplete = registerMode
+        ? "new-password"
+        : "current-password";
+
     authSwitch.textContent = registerMode
         ? "Уже есть аккаунт? Войти"
         : "Нет аккаунта? Зарегистрироваться";
 
-    resendButton.style.display = registerMode ? "none" : "block";
-
+    authResend.classList.add("hidden");
     showMessage("");
 }
 
 function openAuth() {
     authScreen.classList.remove("hidden");
-    showMessage("");
+    authEmail.focus();
+    setMode(false);
 }
 
 function closeAuth() {
     authScreen.classList.add("hidden");
 }
 
-authOpen.addEventListener("click", openAuth);
-authClose.addEventListener("click", closeAuth);
+$("game-enter").addEventListener("click", async () => {
+    try {
+        const { data, error } = await supabase.auth.getSession();
+
+        if (error) throw error;
+
+        if (data.session) {
+            window.dispatchEvent(
+                new CustomEvent("game:authenticated", {
+                    detail: { session: data.session }
+                })
+            );
+        } else {
+            openAuth();
+        }
+    } catch (error) {
+        openAuth();
+        showMessage(
+            "Не удалось проверить аккаунт: " + error.message,
+            true
+        );
+    }
+});
+
+$("auth-close").addEventListener("click", closeAuth);
 
 authScreen.addEventListener("click", event => {
-    if (event.target === authScreen) closeAuth();
+    if (event.target === authScreen) {
+        closeAuth();
+    }
 });
 
 authSwitch.addEventListener("click", () => {
     setMode(!isRegisterMode);
 });
 
-async function resendConfirmation() {
+authResend.addEventListener("click", async () => {
     const email = authEmail.value.trim();
 
     if (!email) {
@@ -88,8 +102,7 @@ async function resendConfirmation() {
         return;
     }
 
-    resendButton.disabled = true;
-    showMessage("Отправляем новое письмо...");
+    authResend.disabled = true;
 
     try {
         const { error } = await supabase.auth.resend({
@@ -103,24 +116,26 @@ async function resendConfirmation() {
 
         if (error) throw error;
 
-        showMessage("Новое письмо отправлено. Проверь входящие и папку «Спам».");
+        showMessage("Письмо отправлено повторно. Проверь почту и папку «Спам».");
     } catch (error) {
-        showMessage(error.message || "Не удалось отправить письмо.", true);
+        showMessage(error.message, true);
     } finally {
-        resendButton.disabled = false;
+        authResend.disabled = false;
     }
-}
-
-resendButton.addEventListener("click", resendConfirmation);
+});
 
 authForm.addEventListener("submit", async event => {
     event.preventDefault();
+
+    if (isSubmitting) return;
+
+    isSubmitting = true;
+    authSubmit.disabled = true;
 
     const email = authEmail.value.trim();
     const password = authPassword.value;
     const name = authName.value.trim();
 
-    authSubmit.disabled = true;
     showMessage("Обращаемся к хроникам...");
 
     try {
@@ -148,44 +163,60 @@ authForm.addEventListener("submit", async event => {
             if (error) throw error;
 
             if (data.session) {
-                showMessage("Аккаунт создан. Добро пожаловать!");
                 closeAuth();
+
+                window.dispatchEvent(
+                    new CustomEvent("game:authenticated", {
+                        detail: { session: data.session }
+                    })
+                );
             } else {
-                showMessage("Письмо с подтверждением отправлено на " + email);
                 setMode(false);
+
+                showMessage(
+                    "Письмо подтверждения отправлено на " +
+                    email +
+                    ". Подтверди почту, затем войди."
+                );
             }
         } else {
-            const { error } = await supabase.auth.signInWithPassword({
-                email,
-                password
-            });
+            const { data, error } =
+                await supabase.auth.signInWithPassword({
+                    email,
+                    password
+                });
 
             if (error) {
                 if (
                     error.message.toLowerCase().includes("email not confirmed")
                 ) {
-                    resendButton.style.display = "block";
-                    showMessage(
-                        "Почта ещё не подтверждена. Можешь запросить новое письмо.",
-                        true
+                    authResend.classList.remove("hidden");
+
+                    throw new Error(
+                        "Почта ещё не подтверждена. Можно отправить письмо повторно."
                     );
-                    return;
                 }
 
                 throw error;
             }
 
-            showMessage("Вход выполнен!");
             closeAuth();
+
+            window.dispatchEvent(
+                new CustomEvent("game:authenticated", {
+                    detail: { session: data.session }
+                })
+            );
         }
     } catch (error) {
         showMessage(error.message || "Не удалось выполнить действие.", true);
     } finally {
+        isSubmitting = false;
         authSubmit.disabled = false;
     }
 });
 
-authLogout.addEventListener("click", async () => {
+$("auth-logout").addEventListener("click", async () => {
     const { error } = await supabase.auth.signOut();
 
     if (error) {
@@ -193,41 +224,19 @@ authLogout.addEventListener("click", async () => {
         return;
     }
 
-    showMessage("Вы вышли из аккаунта.");
+    $("game-screen").classList.add("hidden");
+    $("main-menu").classList.remove("hidden");
+
+    window.dispatchEvent(new Event("game:logout"));
 });
 
-function updateAccount(session) {
-    if (session?.user) {
-        const name =
+supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_IN" && session) {
+        $("auth-user").textContent =
             session.user.user_metadata?.display_name ||
-            session.user.email;
-
-        authUser.textContent = "Путник: " + name;
-        authUser.classList.remove("hidden");
-        authLogout.classList.remove("hidden");
-        authOpen.textContent = "Мой аккаунт";
-    } else {
-        authUser.textContent = "";
-        authUser.classList.add("hidden");
-        authLogout.classList.add("hidden");
-        authOpen.textContent = "Аккаунт";
+            session.user.email ||
+            "Путник";
     }
-}
-
-supabase.auth.onAuthStateChange((_event, session) => {
-    updateAccount(session);
 });
 
-async function checkSession() {
-    const { data, error } = await supabase.auth.getSession();
-
-    if (error) {
-        console.error("Ошибка проверки аккаунта:", error);
-        return;
-    }
-
-    updateAccount(data.session);
-}
-
-setMode(true);
-checkSession();
+setMode(false);

@@ -2,14 +2,20 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const SUPABASE_URL = "https://ytxgljyvynkvlfsnmfka.supabase.co";
+
 const SUPABASE_KEY = "sb_publishable_viIM7S1C2QuSTitLSltavg_ps1HFdLP";
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+export const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
 
 export async function loadGameSave() {
-    const { data: userData, error: userError } = await supabase.auth.getUser();
+    const { data: userData, error: userError } =
+        await supabase.auth.getUser();
 
     if (userError) throw userError;
+
     if (!userData.user) return null;
 
     const { data, error } = await supabase
@@ -24,9 +30,11 @@ export async function loadGameSave() {
 }
 
 export async function saveGame(saveData) {
-    const { data: userData, error: userError } = await supabase.auth.getUser();
+    const { data: userData, error: userError } =
+        await supabase.auth.getUser();
 
     if (userError) throw userError;
+
     if (!userData.user) return false;
 
     const { error } = await supabase

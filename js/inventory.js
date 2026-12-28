@@ -56,3 +56,4 @@ export function removeItem(player, itemId) {
     player.inventory.splice(index, 1);
     return true;
 }
+
