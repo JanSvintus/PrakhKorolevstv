@@ -170,7 +170,6 @@ authForm.addEventListener("submit", async event => {
                 throw error;
             }
             closeAuth();
-            announceAuthenticated(data.session);
         }
     } catch (error) {
         showMessage(error.message || "Не удалось выполнить действие.", true);
