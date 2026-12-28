@@ -1,4 +1,4 @@
-```javascript
+
 const authScreen = document.getElementById("auth-screen");
 const authForm = document.getElementById("auth-form");
 const authTitle = document.getElementById("auth-title");
@@ -288,4 +288,3 @@ async function initializeAuth() {
 
 setMode(true);
 initializeAuth();
-```
