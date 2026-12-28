@@ -1,5 +1,3 @@
-import { supabase } from "./cloud-save.js";
-
 const authScreen = document.getElementById("auth-screen");
 const authForm = document.getElementById("auth-form");
 const authTitle = document.getElementById("auth-title");
@@ -16,6 +14,14 @@ const authUser = document.getElementById("auth-user");
 const authLogout = document.getElementById("auth-logout");
 
 let isRegisterMode = true;
+let supabasePromise;
+
+function getSupabase() {
+    if (!supabasePromise) {
+        supabasePromise = import("./cloud-save.js").then(module => module.supabase);
+    }
+    return supabasePromise;
+}
 
 function showMessage(message, isError = false) {
     authMessage.textContent = message;
@@ -51,16 +57,17 @@ function closeAuth() {
 }
 
 authOpen.addEventListener("click", async () => {
-    const { data, error } = await supabase.auth.getSession();
-    if (error) {
-        showMessage(error.message, true);
-        openAuth();
-        return;
-    }
-    if (data.session?.user) {
-        announceAuthenticated(data.session);
-    } else {
-        openAuth();
+    openAuth();
+    try {
+        const supabase = await getSupabase();
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+        if (data.session?.user) {
+            closeAuth();
+            announceAuthenticated(data.session);
+        }
+    } catch (error) {
+        showMessage("Не удалось подключиться к службе аккаунтов: " + error.message, true);
     }
 });
 authClose.addEventListener("click", closeAuth);
@@ -89,6 +96,7 @@ resendButton.addEventListener("click", async () => {
     resendButton.disabled = true;
     showMessage("Отправляем новое письмо...");
     try {
+        const supabase = await getSupabase();
         const { error } = await supabase.auth.resend({
             type: "signup",
             email,
@@ -114,6 +122,7 @@ authForm.addEventListener("submit", async event => {
     authSubmit.disabled = true;
     showMessage("Обращаемся к хроникам...");
     try {
+        const supabase = await getSupabase();
         if (isRegisterMode) {
             if (name.length < 3) throw new Error("Имя должно содержать минимум 3 символа.");
             if (password.length < 8) throw new Error("Пароль должен содержать минимум 8 символов.");
@@ -157,6 +166,7 @@ authForm.addEventListener("submit", async event => {
 });
 
 authLogout.addEventListener("click", async () => {
+    const supabase = await getSupabase();
     const { error } = await supabase.auth.signOut();
     if (error) {
         showMessage(error.message, true);
@@ -180,19 +190,20 @@ function updateAccount(session) {
     }
 }
 
-supabase.auth.onAuthStateChange((event, session) => {
-    updateAccount(session);
-    if (event === "SIGNED_IN" && session?.user) announceAuthenticated(session);
-});
-
-async function checkSession() {
-    const { data, error } = await supabase.auth.getSession();
-    if (error) {
-        console.error("Ошибка проверки аккаунта:", error);
-        return;
+async function initializeAuth() {
+    try {
+        const supabase = await getSupabase();
+        supabase.auth.onAuthStateChange((event, session) => {
+            updateAccount(session);
+            if (event === "SIGNED_IN" && session?.user) announceAuthenticated(session);
+        });
+        const { data, error } = await supabase.auth.getSession();
+        if (error) throw error;
+        updateAccount(data.session);
+    } catch (error) {
+        console.error("Не удалось инициализировать авторизацию:", error);
     }
-    updateAccount(data.session);
 }
 
 setMode(true);
-checkSession();
+initializeAuth();
