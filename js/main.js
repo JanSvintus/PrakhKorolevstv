@@ -7,6 +7,7 @@ import { updateSettlement, helpSettlement, advanceDay } from "./settlement.js";
 let currentLocation = "village";
 let isTravelling = false;
 let gameStarted = false;
+let isEnteringGame = false;
 let saveTimer = null;
 
 const TRAVEL_DURATION = 3000;
@@ -248,6 +249,8 @@ async function enterGame() {
         document.getElementById("game-screen").classList.remove("hidden");
         return;
     }
+    if (isEnteringGame) return;
+    isEnteringGame = true;
     const enterButton = document.getElementById("game-enter");
     enterButton.disabled = true;
     enterButton.textContent = "Загружаем хроники...";
@@ -266,6 +269,7 @@ async function enterGame() {
         console.error("Ошибка загрузки сохранения:", error);
         alert("Не удалось загрузить сохранение. Проверь подключение к интернету и попробуй ещё раз.");
     } finally {
+        isEnteringGame = false;
         enterButton.disabled = false;
         enterButton.textContent = "Войти в игру";
     }
