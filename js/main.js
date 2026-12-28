@@ -3,7 +3,6 @@ import { items } from "./inventory.js";
 import { equipItem, unequipItem, renderEquipment } from "./equipment.js";
 import { locations, visitLocation } from "./map.js";
 import { updateSettlement, helpSettlement, advanceDay } from "./settlement.js";
-import { loadGameSave, saveGame } from "./cloud-save.js";
 
 let currentLocation = "village";
 let isTravelling = false;
@@ -38,6 +37,7 @@ async function saveCurrentGame() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(async () => {
         try {
+            const { saveGame } = await import("./cloud-save.js");
             await saveGame(getSaveData());
             console.info("Игровой прогресс сохранён.");
         } catch (error) {
@@ -248,6 +248,7 @@ async function enterGame() {
     enterButton.disabled = true;
     enterButton.textContent = "Загружаем хроники...";
     try {
+        const { loadGameSave } = await import("./cloud-save.js");
         const saved = await loadGameSave();
         if (saved) {
             applySave(saved);
