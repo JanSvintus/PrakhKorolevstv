@@ -315,6 +315,9 @@ document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
 
 $("location-action").addEventListener("click", explore);
 $("travel-button").addEventListener("click", openWorldMap);
+$("close-world-map").addEventListener("click", () => {
+    closeModal("world-map-screen");
+});
 
 document.querySelectorAll("[data-map-location]").forEach(button => {
     button.addEventListener("click", () => travelTo(button.dataset.mapLocation));
