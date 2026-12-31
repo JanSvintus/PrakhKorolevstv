@@ -51,9 +51,24 @@ function renderPlayer() {
 
 function renderLocation() {
     const location = visitLocation(currentLocation);
+
+    const locationImages = {
+        village: "./assets/village.jpg",
+        citadel: "./assets/citadel.jpg",
+        bay: "./assets/bay.jpg",
+        rift: "./assets/rift.jpg"
+    };
+
     $("location-name").textContent = location.name;
     $("location-description").textContent = location.description;
     $("location-action").textContent = location.action;
+
+    const locationArt = $("location-art");
+
+    if (locationArt) {
+        locationArt.style.backgroundImage =
+    `linear-gradient(0deg, #080506 0%, transparent 55%), url("${locationImages[currentLocation] || locationImages.village}")`;
+    }
 }
 
 function renderInventory() {

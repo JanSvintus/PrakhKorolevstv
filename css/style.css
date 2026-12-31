@@ -438,19 +438,16 @@ button:disabled {
     min-height: 420px;
     flex: 1;
     overflow: hidden;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    transition: background-image 0.3s ease;
-    position: relative;
-    overflow: hidden;
 
     border: 1px solid var(--border-light);
 
-    background:
+    background-color: #100b0d;
+    background-image:
         linear-gradient(0deg, #080506 0%, transparent 55%),
-        url("../assets/village.jpg") center 50% / cover no-repeat,
-        radial-gradient(ellipse at 50% 30%, #39151c, #100b0d 75%);
+        url("../assets/village.jpg");
+    background-position: center, center 50%;
+    background-size: cover, cover;
+    background-repeat: no-repeat;
 
     box-shadow:
         inset 0 0 60px #000b,
@@ -964,16 +961,52 @@ button:disabled {
     transform: translate(-50%, -50%);
     border-radius: 50%;
     background: #ffd34e;
+    /* КЛИКАБЕЛЬНЫЕ ЛОКАЦИИ */
+
+.map-location {
+    position: absolute;
+    width: 12%;
+    height: 15%;
+    transform: translate(-50%, -50%);
+    background: transparent;
+    border: none;
+    outline: none;
+    border-radius: 0;
+    cursor: pointer;
+}
+
+/* Жёлтая фишка всегда видна */
+
+.map-location::after {
+    content: "";
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: #ffd34e;
     border: 2px solid #fff0a8;
     box-shadow:
         0 0 8px #ffcc33,
-        0 0 18px #ffcc33,
-        0 0 30px rgba(255, 190, 30, 0.7);
-    opacity: 0;
-    transition: opacity 0.15s ease;
+        0 0 18px #ffcc33;
+    opacity: 1;
+    transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.map-location:hover {
+    background: transparent;
+    border: none;
+    box-shadow: none;
 }
 
 .map-location:hover::after {
-    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.4);
+    box-shadow:
+        0 0 12px #ffcc33,
+        0 0 25px #ffcc33,
+        0 0 40px #ffcc33;
 }
 
+}
