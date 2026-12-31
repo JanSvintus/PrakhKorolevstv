@@ -930,41 +930,23 @@ button:disabled {
 /* Координаты примерные — подгоним под твою карту */
 
 .map-location.village {
-    left: 20%;
-    top: 72%;
+    left: 25.5%;
+    top: 59.3%;
 }
 
 .map-location.citadel {
-    left: 50%;
-    top: 25%;
+    left: 45.9%;
+    top: 24.9%;
 }
 
 .map-location.bay {
-    left: 80%;
-    top: 52%;
+    left: 72.5%;
+    top: 42.6%;
 }
 
 .map-location.rift {
-    left: 76%;
-    top: 82%;
-}
-
-/* ПОДСВЕТКА НАЗВАНИЙ НА КАРТЕ */
-
-.map-location {
-    width: 20%;
-    height: 12%;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    filter: none;
-    transition: filter 0.25s ease;
-}
-
-.map-location:hover {
-    filter:
-        drop-shadow(0 0 5px #ffd34e)
-        drop-shadow(0 0 12px #ffcc33);
+    left: 75.1%;
+    top: 79.6%;
 }
 
 @media (max-width: 600px) {
@@ -977,15 +959,52 @@ button:disabled {
     }
 }
 
-/* ЗОЛОТОЕ СВЕЧЕНИЕ НАЗВАНИЙ ЛОКАЦИЙ */
+/* ИНТЕРАКТИВНЫЕ ОБЛАСТИ КАРТЫ */
 
 .map-location {
-    transition: filter 0.2s ease;
+    position: absolute;
+    width: 16%;
+    height: 9%;
+    transform: translate(-50%, -50%);
+    background: transparent;
+    border: none;
+    outline: none;
+    box-shadow: none;
+    border-radius: 0;
+    cursor: pointer;
+    z-index: 3;
 }
 
-.map-location:hover {
-    filter: drop-shadow(0 0 8px #ffd34e)
-            drop-shadow(0 0 16px #ffcc33);
+/* Золотое свечение под названием */
+
+.map-location::before {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    background: radial-gradient(
+        ellipse,
+        rgba(255, 205, 90, 0.38) 0%,
+        rgba(255, 190, 50, 0.16) 45%,
+        transparent 75%
+    );
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
 }
+
+.map-location:hover::before {
+    opacity: 1;
+}
+
+/* Без красных рамок и овалов */
+
+.map-location:hover,
+.map-location:focus {
+    background: transparent;
+    border: none;
+    outline: none;
+    box-shadow: none;
+}
+
 
 }
