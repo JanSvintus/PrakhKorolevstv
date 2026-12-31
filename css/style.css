@@ -443,7 +443,7 @@ button:disabled {
 
     background:
         linear-gradient(0deg, #080506 0%, transparent 55%),
-        url("assets/village.jpg") center 50% / cover no-repeat,
+        url("../assets/village.jpg") center 50% / cover no-repeat,
         radial-gradient(ellipse at 50% 30%, #39151c, #100b0d 75%);
 
     box-shadow:
@@ -583,7 +583,7 @@ button:disabled {
     border: 1px solid var(--border);
 
     background:
-        url("assets/village.jpg") center / cover,
+        url("../assets/village.jpg") center / cover,
         linear-gradient(135deg, #37151d, #100b0d);
 }
 
