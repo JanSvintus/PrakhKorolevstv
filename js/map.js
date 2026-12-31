@@ -1,38 +1,49 @@
-
 export const locations = {
     village: {
         id: "village",
         name: "Деревня",
-        description: "Небольшое поселение на краю старого королевства. Люди пытаются выжить среди руин прошлого.",
-        action: "Исследовать"
+        description: "Последний приют среди выжженных полей. За частоколом ещё теплится жизнь, но старые дороги становятся всё опаснее.",
+        action: "Исследовать деревню"
     },
-    forest: {
-        id: "forest",
-        name: "Мрачный лес",
-        description: "Старые деревья закрывают небо. Между стволами иногда мелькают странные силуэты.",
-        action: "Осмотреть лес"
+    citadel: {
+        id: "citadel",
+        name: "Цитадель",
+        description: "Мрачная крепость прежних королей возвышается над землёй. Её башни почернели, а ворота давно не видели мирных гостей.",
+        action: "Осмотреть цитадель"
     },
-    ruins: {
-        id: "ruins",
-        name: "Старые руины",
-        description: "Разрушенные стены напоминают о королевстве, погибшем задолго до твоего рождения.",
-        action: "Осмотреть руины"
+    bay: {
+        id: "bay",
+        name: "Бухта",
+        description: "Холодная бухта под свинцовым небом. На берегу гниют остовы кораблей, а из тумана доносится колокольный звон.",
+        action: "Осмотреть бухту"
     },
-    road: {
-        id: "road",
-        name: "Старая дорога",
-        description: "Заброшенный тракт ведёт через пустоши. Путники здесь редко встречают друг друга.",
-        action: "Осмотреть дорогу"
+    rift: {
+        id: "rift",
+        name: "Вход в Разлом",
+        description: "Земля расколота, и из глубины сочится багровое сияние. Даже ветер здесь звучит так, словно кто-то шепчет из-под мира.",
+        action: "Осмотреть Разлом"
     }
 };
 
-export const travelOrder = ["village", "forest", "ruins", "road"];
+export const travelRoutes = {
+    village: ["citadel", "bay"],
+    citadel: ["village", "rift"],
+    bay: ["village", "rift"],
+    rift: ["citadel", "bay"]
+};
 
 export function visitLocation(locationId) {
     return locations[locationId] ?? locations.village;
 }
 
+export function getConnectedLocations(locationId) {
+    return travelRoutes[locationId] ?? [];
+}
+
+export function canTravelTo(from, to) {
+    return getConnectedLocations(from).includes(to);
+}
+
 export function getNextLocation(currentLocation) {
-    const index = travelOrder.indexOf(currentLocation);
-    return travelOrder[(index + 1) % travelOrder.length];
+    return getConnectedLocations(currentLocation)[0] ?? currentLocation;
 }
