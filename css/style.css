@@ -902,20 +902,29 @@ button:disabled {
 }
 
 .map-location {
+    /* НЕВИДИМЫЕ ОБЛАСТИ НА КАРТЕ */
+
+.map-location {
     position: absolute;
-    width: 12%;
-    height: 15%;
+    width: 16%;
+    height: 18%;
     transform: translate(-50%, -50%);
-    background: transparent;
-    border: 2px solid transparent;
-    border-radius: 50%;
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    border-radius: 0;
     cursor: pointer;
 }
 
-.map-location:hover {
-    border-color: #e2bd70;
-    background: rgba(226, 189, 112, 0.15);
-    box-shadow: 0 0 20px #d5a94f;
+.map-location:hover,
+.map-location:focus,
+.map-location::before,
+.map-location::after {
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
 }
 
 /* Координаты примерные — подгоним под твою карту */
@@ -940,6 +949,24 @@ button:disabled {
     top: 82%;
 }
 
+/* ПОДСВЕТКА НАЗВАНИЙ НА КАРТЕ */
+
+.map-location {
+    width: 20%;
+    height: 12%;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    filter: none;
+    transition: filter 0.25s ease;
+}
+
+.map-location:hover {
+    filter:
+        drop-shadow(0 0 5px #ffd34e)
+        drop-shadow(0 0 12px #ffcc33);
+}
+
 @media (max-width: 600px) {
     .world-map-screen {
         padding: 5px;
@@ -949,64 +976,16 @@ button:disabled {
         width: 100%;
     }
 }
-/* ЖЁЛТАЯ ФИШКА ПРИ НАВЕДЕНИИ */
 
-.map-location::after {
-    content: "";
-    position: absolute;
-    width: 13px;
-    height: 13px;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: #ffd34e;
-    /* КЛИКАБЕЛЬНЫЕ ЛОКАЦИИ */
+/* ЗОЛОТОЕ СВЕЧЕНИЕ НАЗВАНИЙ ЛОКАЦИЙ */
 
 .map-location {
-    position: absolute;
-    width: 12%;
-    height: 15%;
-    transform: translate(-50%, -50%);
-    background: transparent;
-    border: none;
-    outline: none;
-    border-radius: 0;
-    cursor: pointer;
-}
-
-/* Жёлтая фишка всегда видна */
-
-.map-location::after {
-    content: "";
-    position: absolute;
-    width: 15px;
-    height: 15px;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    border-radius: 50%;
-    background: #ffd34e;
-    border: 2px solid #fff0a8;
-    box-shadow:
-        0 0 8px #ffcc33,
-        0 0 18px #ffcc33;
-    opacity: 1;
-    transition: box-shadow 0.2s ease, transform 0.2s ease;
+    transition: filter 0.2s ease;
 }
 
 .map-location:hover {
-    background: transparent;
-    border: none;
-    box-shadow: none;
-}
-
-.map-location:hover::after {
-    transform: translate(-50%, -50%) scale(1.4);
-    box-shadow:
-        0 0 12px #ffcc33,
-        0 0 25px #ffcc33,
-        0 0 40px #ffcc33;
+    filter: drop-shadow(0 0 8px #ffd34e)
+            drop-shadow(0 0 16px #ffcc33);
 }
 
 }
