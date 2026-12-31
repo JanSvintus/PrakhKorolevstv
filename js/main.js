@@ -94,8 +94,15 @@ function getSaveData() {
     };
 }
 
+
 function applySave(data) {
     if (!data || typeof data !== "object") return;
+
+    const removedItems = new Set([
+        "rustySword",
+        "woodenShield",
+        "ironHelmet"
+    ]);
 
     if (data.player) {
         Object.assign(player, data.player);
@@ -103,24 +110,35 @@ function applySave(data) {
         if (!player.equipment) player.equipment = {};
         if (!Array.isArray(player.inventory)) player.inventory = [];
 
-        for (const id of player.inventory) {
-            if (!items[id]) {
-                player.inventory = player.inventory.filter(itemId => items[itemId]);
-                break;
+        // Удаляем старые предметы из сумки
+        player.inventory = player.inventory.filter(
+            itemId => items[itemId] && !removedItems.has(itemId)
+        );
+
+        // Удаляем старые предметы из экипировки
+        for (const [slot, itemId] of Object.entries(player.equipment)) {
+            if (!items[itemId] || removedItems.has(itemId)) {
+                player.equipment[slot] = null;
             }
         }
 
-        for (const [slot, itemId] of Object.entries(player.equipment)) {
-            if (itemId && !items[itemId]) player.equipment[slot] = null;
-        }
+        // Кофтан оставляем
+        player.equipment.body = "paddedCoat";
     }
 
-    if (data.settlement) Object.assign(settlement, data.settlement);
+    if (data.settlement) {
+        Object.assign(settlement, data.settlement);
+    }
+
     if (data.currentLocation && locations[data.currentLocation]) {
         currentLocation = data.currentLocation;
     }
-    if (Array.isArray(data.journal)) journal = data.journal.slice(0, 40);
+
+    if (Array.isArray(data.journal)) {
+        journal = data.journal.slice(0, 40);
+    }
 }
+
 
 function performSave() {
     if (!gameStarted) return Promise.resolve();
