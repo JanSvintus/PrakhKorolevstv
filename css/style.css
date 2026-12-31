@@ -1,0 +1,855 @@
+
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@400;500;600;700&display=swap');
+
+:root {
+    --black: #080809;
+    --background: #0d0b0c;
+    --panel: #151113;
+    --panel-light: #201619;
+    --panel-hover: #30171c;
+
+    --red-dark: #3d1018;
+    --red: #791b2a;
+    --red-light: #b52d40;
+    --red-bright: #e04450;
+
+    --text: #d0c9c9;
+    --text-light: #f0e7e7;
+    --muted: #81777a;
+
+    --border: #54212b;
+    --border-light: #87313d;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+    background: var(--black);
+}
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    color: var(--text);
+    background:
+        radial-gradient(ellipse at 50% 0%, #241014 0%, transparent 55%),
+        var(--background);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 19px;
+}
+
+button {
+    color: var(--text-light);
+    font-family: 'Cinzel', serif;
+    cursor: pointer;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.screen {
+    min-height: 100vh;
+}
+
+/* =========================
+   ГЛАВНОЕ МЕНЮ
+========================= */
+
+#main-menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 15px;
+    position: relative;
+    overflow: hidden;
+
+    background:
+        radial-gradient(ellipse at center, #351018 0%, transparent 55%),
+        linear-gradient(180deg, #10090b, #050506);
+}
+
+#main-menu::before,
+#main-menu::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    width: min(650px, 85%);
+    height: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--red-dark),
+        var(--red-light),
+        var(--red-dark),
+        transparent
+    );
+}
+
+#main-menu::before {
+    top: 12%;
+}
+
+#main-menu::after {
+    bottom: 12%;
+}
+
+.menu-content {
+    width: min(600px, 100%);
+    padding: 55px 30px;
+    text-align: center;
+
+    border: 1px solid var(--border);
+    background:
+        linear-gradient(145deg, #1c1114, #0b090a);
+
+    box-shadow:
+        0 0 80px #000,
+        inset 0 0 40px #0008;
+}
+
+.menu-emblem {
+    color: var(--red-light);
+    font-size: 48px;
+    text-shadow: 0 0 25px #a51e32;
+}
+
+.eyebrow,
+.modal-eyebrow {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+}
+
+.menu-content h1 {
+    margin: 20px 0;
+    color: var(--red-bright);
+    font-family: 'Cinzel', serif;
+    font-size: clamp(42px, 8vw, 70px);
+    line-height: 1.1;
+    letter-spacing: .08em;
+    text-shadow: 0 0 25px #791b2a66;
+}
+
+.ornament {
+    width: 70%;
+    height: 1px;
+    margin: 28px auto;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--red),
+        transparent
+    );
+}
+
+.menu-description {
+    margin-bottom: 35px;
+    color: #a99b9e;
+    font-style: italic;
+}
+
+/* =========================
+   КНОПКИ
+========================= */
+
+.main-button,
+.menu-button {
+    display: block;
+    width: min(340px, 100%);
+    min-height: 53px;
+    margin: 12px auto;
+    padding: 12px 18px;
+
+    border: 1px solid var(--border-light);
+    background: linear-gradient(180deg, #481820, #1b0c10);
+
+    color: var(--text-light);
+    letter-spacing: .1em;
+    font-size: 13px;
+
+    transition: .2s ease;
+}
+
+.main-button {
+    color: #fff0f0;
+    font-size: 15px;
+    background: linear-gradient(180deg, #842337, #3a1019);
+    border-color: var(--red-light);
+}
+
+.menu-button {
+    background: #151012;
+    border-color: #492029;
+}
+
+button:hover:not(:disabled) {
+    color: white;
+    border-color: var(--red-bright);
+    background: linear-gradient(180deg, #722031, #351018);
+    box-shadow: 0 0 18px #b52d4033;
+    transform: translateY(-1px);
+}
+
+button:active:not(:disabled) {
+    transform: translateY(1px);
+}
+
+button:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+}
+
+.menu-version {
+    margin-top: 45px;
+    color: #62565a;
+    font-size: 13px;
+}
+
+/* =========================
+   ВЕРХНЯЯ ПАНЕЛЬ
+========================= */
+
+#game-screen {
+    width: min(1800px, 100%);
+    margin: auto;
+    padding: 12px;
+}
+
+.topbar {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    padding: 10px 22px;
+    margin-bottom: 12px;
+
+    border: 1px solid var(--border);
+    background: linear-gradient(100deg, #211417, #0c0a0b);
+    box-shadow: 0 5px 20px #0009;
+}
+
+.brand,
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.brand-mark {
+    color: var(--red-light);
+    font-size: 35px;
+    text-shadow: 0 0 15px #b52d40;
+}
+
+.brand-title {
+    color: #e5c8ca;
+    font-family: 'Cinzel', serif;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: .07em;
+}
+
+.brand-subtitle {
+    color: var(--muted);
+    font-size: 13px;
+    letter-spacing: .1em;
+}
+
+.day-indicator {
+    color: #d5b7ba;
+    font-family: 'Cinzel', serif;
+}
+
+.day-indicator span:first-child {
+    color: var(--red-light);
+    font-size: 22px;
+    margin-right: 7px;
+}
+
+.icon-button {
+    width: 45px;
+    height: 43px;
+    border: 1px solid var(--border);
+    background: #171012;
+    font-size: 21px;
+}
+
+/* =========================
+   ОСНОВНАЯ СЕТКА
+========================= */
+
+.game-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(300px, 1fr) 240px;
+    gap: 12px;
+    align-items: stretch;
+}
+
+.side-panel {
+    min-width: 0;
+    padding: 16px;
+
+    border: 1px solid var(--border);
+    background:
+        linear-gradient(140deg, #ffffff06, transparent 40%),
+        linear-gradient(145deg, #1b1416, #0d0b0c);
+
+    box-shadow: 0 5px 20px #0008;
+}
+
+.panel-heading {
+    padding-bottom: 12px;
+    margin-bottom: 15px;
+    text-align: center;
+
+    color: #d58b91;
+    font-family: 'Cinzel', serif;
+    font-size: 17px;
+    letter-spacing: .1em;
+
+    border-bottom: 1px solid var(--border);
+}
+
+/* =========================
+   ПОРТРЕТ
+========================= */
+
+.portrait {
+    height: 190px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid var(--border);
+    background:
+        radial-gradient(ellipse, #3b1a20, #100b0d 75%);
+}
+
+.portrait-placeholder {
+    color: #a83a49;
+    font-size: 65px;
+    text-shadow: 0 0 25px #a51e32;
+}
+
+.character-name {
+    margin: 12px 0;
+    text-align: center;
+    color: #e0bfc2;
+    font-family: 'Cinzel', serif;
+    font-size: 17px;
+}
+
+/* =========================
+   ХАРАКТЕРИСТИКИ
+========================= */
+
+.stat-line,
+.resource-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 2px;
+    border-bottom: 1px solid #ffffff0c;
+}
+
+.stat-line strong,
+.resource-line strong {
+    color: #d77b83;
+    font-weight: 700;
+}
+
+.health-track {
+    height: 7px;
+    margin: 3px 0 12px;
+    overflow: hidden;
+    background: #080506;
+    border: 1px solid #65202b;
+}
+
+.health-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #5b101c, #e02c43);
+    box-shadow: 0 0 10px #c32637;
+    transition: width .3s;
+}
+
+.panel-divider {
+    height: 1px;
+    margin: 17px 0;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--border),
+        transparent
+    );
+}
+
+/* =========================
+   БОКОВЫЕ КНОПКИ
+========================= */
+
+.wide-button {
+    width: 100%;
+    min-height: 43px;
+    margin: 5px 0;
+    padding: 8px;
+
+    border: 1px solid #642630;
+    background: linear-gradient(180deg, #35171d, #130d0f);
+
+    color: #d9c5c6;
+    font-size: 12px;
+    transition: .2s;
+}
+
+.wide-button:hover {
+    background: #5a1c29;
+    border-color: var(--red-bright);
+}
+
+.danger-button {
+    color: #ffb9bd;
+    border-color: #a32b3b;
+    background: linear-gradient(180deg, #721b2a, #290b11);
+}
+
+/* =========================
+   ЦЕНТРАЛЬНАЯ ИЛЛЮСТРАЦИЯ
+========================= */
+
+.main-area {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.location-art {
+    position: relative;
+    min-height: 420px;
+    flex: 1;
+    overflow: hidden;
+
+    border: 1px solid var(--border-light);
+
+    background:
+        linear-gradient(0deg, #080506 0%, transparent 55%),
+        url("assets/village.jpg") center 50% / cover no-repeat,
+        radial-gradient(ellipse at 50% 30%, #39151c, #100b0d 75%);
+
+    box-shadow:
+        inset 0 0 60px #000b,
+        0 5px 25px #0009;
+}
+
+.location-overlay {
+    position: absolute;
+    inset: 0;
+
+    background:
+        linear-gradient(0deg, #080506e8, transparent 45%),
+        linear-gradient(90deg, #08050666, transparent 30%, transparent 70%, #08050666);
+}
+
+.location-top {
+    position: absolute;
+    top: 15px;
+    left: 16px;
+}
+
+.location-tag {
+    padding: 7px 12px;
+
+    color: #e2b8bc;
+    background: #10090bd9;
+    border: 1px solid var(--red);
+
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: .14em;
+}
+
+.location-bottom {
+    position: absolute;
+    left: 25px;
+    right: 20px;
+    bottom: 20px;
+}
+
+.location-region {
+    color: #c27b82;
+    font-size: 14px;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+}
+
+.location-bottom h2 {
+    margin: 4px 0;
+    color: #f0dfe0;
+    font-family: 'Cinzel', serif;
+    font-size: clamp(26px, 4vw, 42px);
+    text-shadow: 0 3px 10px #000;
+}
+
+/* =========================
+   ОПИСАНИЕ ЛОКАЦИИ
+========================= */
+
+.parchment {
+    display: flex;
+    gap: 17px;
+    align-items: flex-start;
+    padding: 17px 22px;
+
+    color: var(--text);
+    border: 1px solid var(--border);
+
+    background:
+        linear-gradient(135deg, #271619, #110d0f);
+
+    box-shadow: inset 0 0 20px #0005;
+}
+
+.description-mark {
+    color: var(--red-light);
+    font-size: 35px;
+}
+
+.parchment h3 {
+    margin: 0 0 5px;
+    color: #dfafb3;
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+}
+
+.parchment p {
+    margin: 0;
+    color: #c4b8b9;
+    font-size: 18px;
+    line-height: 1.4;
+}
+
+/* =========================
+   ДЕЙСТВИЯ
+========================= */
+
+.actions-area {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+}
+
+.action-button {
+    min-height: 53px;
+    border: 1px solid var(--border-light);
+    background: linear-gradient(180deg, #39171e, #150d10);
+
+    color: #e0c5c7;
+    font-size: 12px;
+    letter-spacing: .04em;
+    transition: .2s;
+}
+
+.action-button:hover {
+    background: #702030;
+    box-shadow: 0 0 15px #bd263b44;
+}
+
+.travel-status {
+    padding: 10px;
+    text-align: center;
+    color: #e28b94;
+    border: 1px solid var(--border);
+    background: #171012;
+}
+
+/* =========================
+   ПОСЕЛЕНИЕ
+========================= */
+
+.settlement-art {
+    height: 125px;
+    margin-bottom: 13px;
+
+    border: 1px solid var(--border);
+
+    background:
+        url("assets/village.jpg") center / cover,
+        linear-gradient(135deg, #37151d, #100b0d);
+}
+
+.settlement-panel h3 {
+    margin: 0 0 13px;
+    text-align: center;
+    color: #dca9ae;
+    font-family: 'Cinzel', serif;
+    font-size: 17px;
+}
+
+/* =========================
+   ЛЕТОПИСЬ
+========================= */
+
+.chronicle {
+    display: grid;
+    grid-template-columns: 190px 1fr;
+    min-height: 105px;
+    margin-top: 12px;
+
+    border: 1px solid var(--border);
+    background: #120e10;
+}
+
+.chronicle-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    border-right: 1px solid var(--border);
+
+    color: #d88b93;
+    font-family: 'Cinzel', serif;
+}
+
+.chronicle-title span {
+    color: var(--red-light);
+    font-size: 28px;
+}
+
+.event-log {
+    max-height: 130px;
+    overflow-y: auto;
+    padding: 12px 18px;
+
+    color: #c28e93;
+    font-size: 16px;
+}
+
+.log-entry {
+    padding: 3px 0;
+    border-bottom: 1px solid #ffffff0b;
+}
+
+/* =========================
+   МОДАЛЬНЫЕ ОКНА
+========================= */
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+
+    background: #000c;
+    backdrop-filter: blur(4px);
+}
+
+.modal-window {
+    position: relative;
+    width: min(620px, 100%);
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 30px;
+
+    border: 1px solid var(--border-light);
+
+    background:
+        linear-gradient(145deg, #251518, #0b090a);
+
+    box-shadow:
+        0 20px 80px #000,
+        inset 0 0 35px #0006;
+}
+
+.modal-window h2 {
+    margin: 10px 0 22px;
+    color: #df9299;
+    font-family: 'Cinzel', serif;
+}
+
+.modal-close {
+    position: absolute;
+    top: 12px;
+    right: 13px;
+
+    width: 35px;
+    height: 35px;
+
+    border: 1px solid var(--border);
+    background: #171012;
+
+    color: #e6a1a7;
+    font-size: 22px;
+}
+
+.modal-option {
+    display: block;
+    width: 100%;
+    margin: 8px 0;
+    padding: 13px;
+
+    border: 1px solid var(--border);
+    background: #1b1113;
+
+    color: var(--text);
+    text-align: left;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+}
+
+.modal-option:hover {
+    background: #481923;
+}
+
+.item-description {
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.modal-section {
+    margin: 15px 0;
+    padding: 12px;
+    border: 1px solid #ffffff15;
+    background: #0f0d0e;
+}
+
+/* =========================
+   ПОЛОСЫ ПРОКРУТКИ
+========================= */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #080708;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #57202a;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a32d40;
+}
+
+/* =========================
+   АДАПТИВНОСТЬ
+========================= */
+
+@media (max-width: 1050px) {
+    .game-layout {
+        grid-template-columns: 190px minmax(250px, 1fr);
+    }
+
+    .settlement-panel {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 5px 15px;
+    }
+
+    .settlement-panel .panel-heading,
+    .settlement-panel h3,
+    .settlement-panel .panel-divider {
+        grid-column: 1 / -1;
+    }
+
+    .settlement-panel .settlement-art {
+        display: none;
+    }
+}
+
+@media (max-width: 650px) {
+    body {
+        font-size: 17px;
+    }
+
+    #game-screen {
+        padding: 6px;
+    }
+
+    .topbar {
+        padding: 10px;
+    }
+
+    .brand-title {
+        font-size: 15px;
+    }
+
+    .brand-subtitle {
+        font-size: 10px;
+    }
+
+    .game-layout {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .main-area {
+        order: -1;
+    }
+
+    .location-art {
+        min-height: 330px;
+    }
+
+    .character-panel {
+        display: grid;
+        grid-template-columns: 100px 1fr;
+        gap: 5px 12px;
+    }
+
+    .character-panel .panel-heading,
+    .character-panel .portrait,
+    .character-panel .character-name,
+    .character-panel .panel-divider,
+    .character-panel button {
+        grid-column: 1 / -1;
+    }
+
+    .portrait {
+        height: 100px;
+    }
+
+    .actions-area {
+        grid-template-columns: 1fr;
+    }
+
+    .chronicle {
+        grid-template-columns: 1fr;
+    }
+
+    .chronicle-title {
+        padding: 10px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .settlement-panel {
+        display: block;
+    }
+
+    .settlement-panel .settlement-art {
+        display: block;
+    }
+
+    .modal-window {
+        padding: 22px 17px;
+    }
+}
+

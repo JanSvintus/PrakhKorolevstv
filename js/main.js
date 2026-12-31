@@ -1,0 +1,332 @@
+
+import { player, settlement, resetCharacter } from "./character.js";
+import { items } from "./inventory.js";
+import { renderEquipment } from "./equipment.js";
+import { locations, visitLocation, getNextLocation } from "./map.js";
+import { updateSettlement, helpSettlement, advanceDay } from "./settlement.js";
+import { loadGameSave, saveGame } from "./cloud-save.js";
+
+const $ = (id) => document.getElementById(id);
+
+let currentLocation = "village";
+let journal = [];
+let gameStarted = false;
+let travelTimer = null;
+let travelInterval = null;
+let saveTimer = null;
+let saveQueue = Promise.resolve();
+
+function logEvent(text) {
+    const entry = `День ${player.day}: ${text}`;
+    journal.unshift(entry);
+    journal = journal.slice(0, 40);
+
+    const log = $("event-log");
+    log.innerHTML = "";
+
+    for (const line of journal) {
+        const div = document.createElement("div");
+        div.className = "log-entry";
+        div.textContent = line;
+        log.appendChild(div);
+    }
+
+    scheduleSave();
+}
+
+function renderPlayer() {
+    $("player-name").textContent = player.name;
+    $("health").textContent = `${player.health} / ${player.maxHealth}`;
+    $("gold").textContent = player.gold;
+    $("strength").textContent = player.strength;
+    $("agility").textContent = player.agility;
+    $("day").textContent = player.day;
+
+    const percent = player.maxHealth > 0
+        ? Math.max(0, Math.min(100, player.health / player.maxHealth * 100))
+        : 0;
+
+    $("health-bar").style.width = percent + "%";
+}
+
+function renderLocation() {
+    const location = visitLocation(currentLocation);
+    $("location-name").textContent = location.name;
+    $("location-description").textContent = location.description;
+    $("location-action").textContent = location.action;
+}
+
+function renderInventory() {
+    const container = $("inventory-content");
+    container.innerHTML = "";
+
+    if (player.inventory.length === 0) {
+        container.textContent = "В сумке ничего нет.";
+        return;
+    }
+
+    for (const itemId of player.inventory) {
+        const item = items[itemId];
+        if (!item) continue;
+
+        const row = document.createElement("div");
+        row.className = "modal-option";
+        row.textContent = `${item.name} — ${item.description}`;
+        container.appendChild(row);
+    }
+}
+
+function renderAll() {
+    renderPlayer();
+    renderLocation();
+    updateSettlement(settlement);
+    renderEquipment(player);
+    renderInventory();
+}
+
+function getSaveData() {
+    return {
+        version: 1,
+        player: structuredClone(player),
+        settlement: structuredClone(settlement),
+        currentLocation,
+        journal
+    };
+}
+
+function applySave(data) {
+    if (!data || typeof data !== "object") return;
+
+    if (data.player) {
+        Object.assign(player, data.player);
+
+        if (!player.equipment) player.equipment = {};
+        if (!Array.isArray(player.inventory)) player.inventory = [];
+
+        for (const id of player.inventory) {
+            if (!items[id]) {
+                player.inventory = player.inventory.filter(itemId => items[itemId]);
+                break;
+            }
+        }
+
+        for (const [slot, itemId] of Object.entries(player.equipment)) {
+            if (itemId && !items[itemId]) player.equipment[slot] = null;
+        }
+    }
+
+    if (data.settlement) Object.assign(settlement, data.settlement);
+    if (data.currentLocation && locations[data.currentLocation]) {
+        currentLocation = data.currentLocation;
+    }
+    if (Array.isArray(data.journal)) journal = data.journal.slice(0, 40);
+}
+
+function performSave() {
+    if (!gameStarted) return Promise.resolve();
+
+    const snapshot = getSaveData();
+
+    saveQueue = saveQueue
+        .catch(() => {})
+        .then(() => saveGame(snapshot))
+        .then((saved) => {
+            if (saved) console.log("Игра сохранена.");
+        })
+        .catch((error) => {
+            console.error("Ошибка сохранения:", error);
+            logSaveStatus("Ошибка облачного сохранения.");
+        });
+
+    return saveQueue;
+}
+
+function logSaveStatus(text) {
+    const status = $("travel-status");
+    status.textContent = text;
+    status.classList.remove("hidden");
+    setTimeout(() => status.classList.add("hidden"), 3000);
+}
+
+function scheduleSave() {
+    if (!gameStarted) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(performSave, 700);
+}
+
+async function startGame() {
+    if (gameStarted) return;
+
+    gameStarted = true;
+    $("main-menu").classList.add("hidden");
+    $("game-screen").classList.remove("hidden");
+
+    try {
+        const data = await loadGameSave();
+        if (data) {
+            applySave(data);
+            logEvent("Летопись восстановлена.");
+        } else {
+            logEvent("Путешествие начинается.");
+        }
+    } catch (error) {
+        console.error("Ошибка загрузки сохранения:", error);
+        logEvent("Не удалось загрузить облачное сохранение.");
+    }
+
+    renderAll();
+}
+
+function stopTravel() {
+    clearTimeout(travelTimer);
+    clearInterval(travelInterval);
+    travelTimer = null;
+    travelInterval = null;
+    $("travel-status").classList.add("hidden");
+}
+
+function travel() {
+    if (!gameStarted || travelTimer) return;
+
+    const destination = getNextLocation(currentLocation);
+    let seconds = 3;
+
+    $("travel-status").textContent = `Путь займёт ${seconds} сек.`;
+    $("travel-status").classList.remove("hidden");
+
+    travelInterval = setInterval(() => {
+        seconds--;
+        $("travel-status").textContent = seconds > 0
+            ? `Путешествие... ${seconds}`
+            : "Почти на месте...";
+    }, 1000);
+
+    travelTimer = setTimeout(() => {
+        stopTravel();
+        currentLocation = destination;
+        renderLocation();
+        logEvent(`Ты прибыл: ${visitLocation(destination).name}.`);
+        performSave();
+    }, 3000);
+}
+
+function explore() {
+    if (!gameStarted) return;
+
+    const roll = Math.random();
+
+    if (roll < 0.45) {
+        const coins = Math.floor(Math.random() * 4) + 1;
+        player.gold += coins;
+        logEvent(`Ты нашёл ${coins} золотых монет.`);
+    } else if (roll < 0.75) {
+        const damage = Math.floor(Math.random() * 3) + 1;
+        player.health = Math.max(0, player.health - damage);
+        logEvent(`Неудачная вылазка. Получено ${damage} урона.`);
+    } else {
+        player.strength += 1;
+        logEvent("Тяжёлая работа закалила твои мышцы. Сила +1.");
+    }
+
+    renderPlayer();
+    scheduleSave();
+}
+
+function rest() {
+    if (!gameStarted) return;
+
+    const restored = Math.min(5, player.maxHealth - player.health);
+    player.health += restored;
+
+    logEvent(restored > 0
+        ? `Ты отдохнул и восстановил ${restored} здоровья.`
+        : "Ты отдыхаешь, но сил больше не прибавилось.");
+
+    renderPlayer();
+    scheduleSave();
+}
+
+function openModal(id) {
+    $(id).classList.remove("hidden");
+}
+
+function closeModal(id) {
+    $(id).classList.add("hidden");
+}
+
+$("equipment-button").addEventListener("click", () => {
+    renderEquipment(player);
+    openModal("equipment-screen");
+});
+
+$("inventory-button").addEventListener("click", () => {
+    renderInventory();
+    openModal("inventory-screen");
+});
+
+$("menu-button").addEventListener("click", () => openModal("menu-screen"));
+
+document.querySelectorAll("[data-close]").forEach(button => {
+    button.addEventListener("click", () => closeModal(button.dataset.close));
+});
+
+document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+    backdrop.addEventListener("click", event => {
+        if (event.target === backdrop) backdrop.classList.add("hidden");
+    });
+});
+
+$("location-action").addEventListener("click", explore);
+$("travel-button").addEventListener("click", travel);
+$("rest-button").addEventListener("click", rest);
+
+$("help-settlement").addEventListener("click", () => {
+    helpSettlement(settlement);
+    updateSettlement(settlement);
+    logEvent("Ты помог поселению припасами и работой.");
+    scheduleSave();
+});
+
+$("next-day").addEventListener("click", () => {
+    const fed = advanceDay(player, settlement);
+    renderAll();
+
+    logEvent(fed
+        ? "Наступил новый день. Поселение получило свою долю пищи."
+        : "Наступил новый день. В поселении закончилась пища.");
+
+    scheduleSave();
+});
+
+$("save-now").addEventListener("click", async () => {
+    await performSave();
+    logSaveStatus("Сохранение отправлено.");
+});
+
+$("return-title").addEventListener("click", () => {
+    closeModal("menu-screen");
+    $("game-screen").classList.add("hidden");
+    $("main-menu").classList.remove("hidden");
+});
+
+document.addEventListener("game:changed", () => {
+    renderAll();
+    scheduleSave();
+});
+
+window.addEventListener("game:authenticated", startGame);
+
+window.addEventListener("game:logout", () => {
+    stopTravel();
+    clearTimeout(saveTimer);
+    gameStarted = false;
+    $("game-screen").classList.add("hidden");
+    $("main-menu").classList.remove("hidden");
+    $("menu-screen").classList.add("hidden");
+});
+
+window.addEventListener("beforeunload", () => {
+    if (gameStarted) performSave();
+});
+
+console.log("Игровой модуль загружен.");
