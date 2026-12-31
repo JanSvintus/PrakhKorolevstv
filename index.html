@@ -8,7 +8,7 @@
 
     <title>Прах Королевств</title>
 
-    <link rel="stylesheet" href="css/style.css?v=map1">
+    <link rel="stylesheet" href="css/style.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -270,7 +270,7 @@
                     </button>
 
                     <button id="travel-button" class="action-button" type="button">
-                        Карта мира
+                        Путешествие
                     </button>
 
                     <button id="rest-button" class="action-button" type="button">
@@ -467,44 +467,34 @@
     </section>
 
 
-
-    <!-- КАРТА МИРА -->
-    <section id="world-map-screen" class="modal-backdrop hidden">
-        <div class="modal-window world-map-window">
-            <div class="modal-eyebrow">Земли угасающего королевства</div>
-            <button class="modal-close" type="button" data-close="world-map-screen">×</button>
-            <h2>Карта земель</h2>
-            <p class="map-intro">Выбери путь. Не все дороги ведут туда, куда надеешься.</p>
-            <div class="world-map" role="group" aria-label="Карта доступных локаций">
-                <svg class="map-routes" viewBox="0 0 800 500" preserveAspectRatio="none" aria-hidden="true">
-                    <path d="M205 355 C190 275 230 190 300 145"/>
-                    <path d="M205 355 C330 420 500 420 605 345"/>
-                    <path d="M300 145 C390 95 505 105 605 165"/>
-                    <path d="M605 165 C665 220 660 285 605 345"/>
-                </svg>
-                <button class="map-location village-node" type="button" data-map-location="village">
-                    <span class="map-node-icon">⌂</span><span class="map-node-name">Деревня</span><span class="map-node-state">Начало пути</span>
-                </button>
-                <button class="map-location citadel-node" type="button" data-map-location="citadel">
-                    <span class="map-node-icon">♜</span><span class="map-node-name">Цитадель</span><span class="map-node-state">Крепость королей</span>
-                </button>
-                <button class="map-location bay-node" type="button" data-map-location="bay">
-                    <span class="map-node-icon">⚓</span><span class="map-node-name">Бухта</span><span class="map-node-state">Мёртвое побережье</span>
-                </button>
-                <button class="map-location rift-node" type="button" data-map-location="rift">
-                    <span class="map-node-icon">✦</span><span class="map-node-name">Вход в Разлом</span><span class="map-node-state">Запретная земля</span>
-                </button>
-                <div class="map-compass" aria-hidden="true">✥<small>С</small></div>
-                <div class="map-warning">ЗЕМЛИ, ПОГЛОЩЁННЫЕ ПЕПЛОМ</div>
-            </div>
-            <p id="map-hint" class="map-hint">Твоё местоположение отмечено красным.</p>
-        </div>
-    </section>
-
     <!-- СКРИПТЫ -->
 
     <script type="module" src="js/auth.js"></script>
-    <script type="module" src="js/main.js?v=map1"></script>
+    <script type="module" src="js/main.js"></script>
+    <!-- КАРТА МИРА -->
+<div id="world-map-screen" class="world-map-screen hidden">
+    <div class="world-map-container">
+        <button id="close-world-map" class="world-map-close">✕</button>
+
+        <img
+            src="./assets/world-map.png"
+            alt="Карта мира"
+            class="world-map-image"
+        >
+
+        <button class="map-location village" data-map-location="village"
+            aria-label="Деревня"></button>
+
+        <button class="map-location citadel" data-map-location="citadel"
+            aria-label="Цитадель"></button>
+
+        <button class="map-location bay" data-map-location="bay"
+            aria-label="Бухта"></button>
+
+        <button class="map-location rift" data-map-location="rift"
+            aria-label="Вход в Разлом"></button>
+    </div>
+</div>
 
 </body>
 </html>
