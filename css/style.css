@@ -438,6 +438,12 @@ button:disabled {
     min-height: 420px;
     flex: 1;
     overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transition: background-image 0.3s ease;
+    position: relative;
+    overflow: hidden;
 
     border: 1px solid var(--border-light);
 
@@ -945,5 +951,29 @@ button:disabled {
     .world-map-container {
         width: 100%;
     }
+}
+/* ЖЁЛТАЯ ФИШКА ПРИ НАВЕДЕНИИ */
+
+.map-location::after {
+    content: "";
+    position: absolute;
+    width: 13px;
+    height: 13px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: #ffd34e;
+    border: 2px solid #fff0a8;
+    box-shadow:
+        0 0 8px #ffcc33,
+        0 0 18px #ffcc33,
+        0 0 30px rgba(255, 190, 30, 0.7);
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.map-location:hover::after {
+    opacity: 1;
 }
 
