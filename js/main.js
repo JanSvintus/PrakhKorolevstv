@@ -2,7 +2,7 @@
 import { player, settlement, resetCharacter } from "./character.js";
 import { items } from "./inventory.js";
 import { renderEquipment } from "./equipment.js";
-import { locations, visitLocation, getNextLocation } from "./map.js";
+import { locations, visitLocation, getConnectedLocations, canTravelTo } from "./map.js";
 import { updateSettlement, helpSettlement, advanceDay } from "./settlement.js";
 import { loadGameSave, saveGame } from "./cloud-save.js";
 
@@ -79,6 +79,7 @@ function renderInventory() {
 function renderAll() {
     renderPlayer();
     renderLocation();
+    renderWorldMap();
     updateSettlement(settlement);
     renderEquipment(player);
     renderInventory();
@@ -203,29 +204,47 @@ function stopTravel() {
     $("travel-status").classList.add("hidden");
 }
 
-function travel() {
-    if (!gameStarted || travelTimer) return;
+function renderWorldMap() {
+    const connected = getConnectedLocations(currentLocation);
+    document.querySelectorAll("[data-map-location]").forEach(button => {
+        const destination = button.dataset.mapLocation;
+        const isCurrent = destination === currentLocation;
+        const isConnected = connected.includes(destination);
+        button.classList.toggle("is-current", isCurrent);
+        button.classList.toggle("is-reachable", isConnected);
+        button.classList.toggle("is-locked", !isCurrent && !isConnected);
+        button.disabled = isCurrent || !isConnected || Boolean(travelTimer);
+        const state = button.querySelector(".map-node-state");
+        if (state) state.textContent = isCurrent ? "Ты находишься здесь" : isConnected ? "Путь открыт" : "Нет прямого пути";
+    });
+    const hint = $("map-hint");
+    if (hint) hint.textContent = `Сейчас ты находишься: ${visitLocation(currentLocation).name}. Выбери соседнюю локацию.`;
+}
 
-    const destination = getNextLocation(currentLocation);
+function travelTo(destination) {
+    if (!gameStarted || travelTimer || !canTravelTo(currentLocation, destination)) return;
+    closeModal("world-map-screen");
     let seconds = 3;
-
-    $("travel-status").textContent = `Путь займёт ${seconds} сек.`;
+    $("travel-status").textContent = `Путь до «${visitLocation(destination).name}»: ${seconds} сек.`;
     $("travel-status").classList.remove("hidden");
-
     travelInterval = setInterval(() => {
         seconds--;
-        $("travel-status").textContent = seconds > 0
-            ? `Путешествие... ${seconds}`
-            : "Почти на месте...";
+        $("travel-status").textContent = seconds > 0 ? `Путешествие... ${seconds}` : "Почти на месте...";
     }, 1000);
-
     travelTimer = setTimeout(() => {
         stopTravel();
         currentLocation = destination;
         renderLocation();
+        renderWorldMap();
         logEvent(`Ты прибыл: ${visitLocation(destination).name}.`);
         performSave();
     }, 3000);
+}
+
+function openWorldMap() {
+    if (!gameStarted || travelTimer) return;
+    renderWorldMap();
+    openModal("world-map-screen");
 }
 
 function explore() {
@@ -295,7 +314,11 @@ document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
 });
 
 $("location-action").addEventListener("click", explore);
-$("travel-button").addEventListener("click", travel);
+$("travel-button").addEventListener("click", openWorldMap);
+
+document.querySelectorAll("[data-map-location]").forEach(button => {
+    button.addEventListener("click", () => travelTo(button.dataset.mapLocation));
+});
 $("rest-button").addEventListener("click", rest);
 
 $("help-settlement").addEventListener("click", () => {
